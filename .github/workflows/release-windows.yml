@@ -30,7 +30,9 @@ jobs:
         run: npm install
 
       - name: Build Windows Installer and Portable EXE
-        run: npm run dist:win
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run dist:win -- --publish never
 
       - name: Verify build artifacts
         shell: pwsh
