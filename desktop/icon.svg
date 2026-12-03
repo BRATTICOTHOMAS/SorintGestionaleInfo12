@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="VaultMind AI Logo">
+  <defs>
+    <linearGradient id="vmBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="vmAccentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="vmGlowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#818cf8"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+  </defs>
+  <rect x="24" y="24" width="464" height="464" rx="108" fill="url(#vmBgGrad)" stroke="url(#vmAccentGrad)" stroke-width="14"/>
+  <polygon points="256,84 404,170 404,342 256,428 108,342 108,170" fill="none" stroke="url(#vmAccentGrad)" stroke-width="16" stroke-linejoin="round"/>
+  <polygon points="256,128 366,192 366,320 256,384 146,320 146,192" fill="#0b1120" fill-opacity="0.72" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="6" stroke-linejoin="round"/>
+  <g stroke="url(#vmGlowGrad)" stroke-width="8" stroke-linecap="round">
+    <line x1="256" y1="128" x2="256" y2="212"/>
+    <line x1="366" y1="192" x2="294" y2="234"/>
+    <line x1="366" y1="320" x2="294" y2="278"/>
+    <line x1="256" y1="384" x2="256" y2="300"/>
+    <line x1="146" y1="320" x2="218" y2="278"/>
+    <line x1="146" y1="192" x2="218" y2="234"/>
+  </g>
+  <circle cx="256" cy="256" r="52" fill="#0f172a" stroke="url(#vmGlowGrad)" stroke-width="12"/>
+  <circle cx="256" cy="244" r="14" fill="#22d3ee"/>
+  <path d="M244 256 L268 256 L264 286 L248 286 Z" fill="#6366f1"/>
+  <circle cx="256" cy="128" r="14" fill="#818cf8"/>
+  <circle cx="366" cy="192" r="14" fill="#22d3ee"/>
+  <circle cx="366" cy="320" r="14" fill="#22d3ee"/>
+  <circle cx="256" cy="384" r="14" fill="#818cf8"/>
+  <circle cx="146" cy="320" r="14" fill="#6366f1"/>
+  <circle cx="146" cy="192" r="14" fill="#6366f1"/>
+</svg>

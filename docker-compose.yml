@@ -1,0 +1,52 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: vaultmind_ai_web
+    ports:
+      - "8080:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DOCKER_ENV: "1"
+      DB_DRIVER: "mysql"
+      DB_HOST: "db"
+      DB_PORT: "3306"
+      DB_NAME: "prova1"
+      DB_USER: "vaultmind"
+      DB_PASS: "vaultmind_dev_pass"
+      DB_CHARSET: "utf8mb4"
+      AI_MODEL: "gemini-2.5-flash"
+      AI_RATE_LIMIT_PER_HOUR: "15"
+      SESSION_TIMEOUT_MINUTES: "15"
+      LOGIN_MAX_ATTEMPTS: "5"
+      LOGIN_LOCKOUT_MINUTES: "5"
+    volumes:
+      - ./config/.env:/var/www/html/config/.env:ro
+      - uploads_data:/var/www/html/uploads
+    restart: unless-stopped
+
+  db:
+    image: mariadb:10.11
+    container_name: vaultmind_ai_db
+    environment:
+      MARIADB_ROOT_PASSWORD: "vaultmind_root_pass"
+      MARIADB_DATABASE: "prova1"
+      MARIADB_USER: "vaultmind"
+      MARIADB_PASSWORD: "vaultmind_dev_pass"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./sql/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  db_data:
+  uploads_data:

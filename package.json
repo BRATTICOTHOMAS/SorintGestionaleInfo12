@@ -1,0 +1,61 @@
+{
+  "name": "vaultmind-ai-desktop",
+  "productName": "VaultMind AI",
+  "version": "1.0.0",
+  "description": "VaultMind AI — Enterprise Knowledge Vault & Secure AI Desktop App (Team CODIX)",
+  "main": "desktop/main.js",
+  "private": true,
+  "author": "Team CODIX",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win --x64"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.codix.vaultmind.ai",
+    "productName": "VaultMind AI",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "desktop/**/*",
+      "index.html",
+      "css/**/*",
+      "js/**/*",
+      "package.json",
+      "!config/.env",
+      "!uploads/**/*"
+    ],
+    "win": {
+      "icon": "desktop/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "VaultMind-AI-Setup.exe",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "portable": {
+      "artifactName": "VaultMind-AI-Portable.exe"
+    }
+  }
+}
