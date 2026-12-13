@@ -220,6 +220,7 @@
     notifList: document.getElementById('notifList'),
 
     openAiDrawerBtn: document.getElementById('openAiDrawerBtn'),
+    themeCycleBtn: document.getElementById('themeCycleBtn'),
     topbarAiQuotaBadge: document.getElementById('topbarAiQuotaBadge'),
     aiEdgeTrigger: document.getElementById('aiEdgeTrigger'),
     aiDrawerBackdrop: document.getElementById('aiDrawerBackdrop'),
@@ -255,10 +256,8 @@
 
     welcomeHeading: document.getElementById('welcomeHeading'),
     heroRoleChip: document.getElementById('heroRoleChip'),
-    heroPosturePill: document.getElementById('heroPosturePill'),
     heroNewDocBtn: document.getElementById('heroNewDocBtn'),
     heroExportPdfBtn: document.getElementById('heroExportPdfBtn'),
-    heroOpenAiBtn: document.getElementById('heroOpenAiBtn'),
     periodSelect: document.getElementById('periodSelect'),
     kpiJumpCards: Array.from(document.querySelectorAll('.kpi-minimal[data-jump-view]')),
     kpiSedi: document.getElementById('kpiSedi'),
@@ -551,6 +550,13 @@
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-pressed', String(active));
     });
+
+    if (dom.themeCycleBtn) {
+      const modeLabel = safeMode === 'system' ? 'Sistema' : (safeMode === 'dark' ? 'Scuro' : 'Chiaro');
+      dom.themeCycleBtn.dataset.mode = safeMode;
+      dom.themeCycleBtn.title = `Tema: ${modeLabel}`;
+      dom.themeCycleBtn.setAttribute('aria-label', `Tema: ${modeLabel}. Cambia tema`);
+    }
 
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, safeMode);
@@ -1482,15 +1488,15 @@
       if (dom.loginEnvBadge && dom.loginEnvText) {
         dom.loginEnvBadge.className = 'env-pill env-pill--demo';
         dom.loginEnvText.textContent = window.vaultmindDesktop
-          ? 'Modalità Locale Offline (Desktop)'
-          : 'Modalità Demo Statica (Client-Side)';
+          ? 'Modalità locale offline'
+          : 'Modalità demo';
       }
     } else {
       dom.envStatusPill.className = 'env-pill env-pill--live';
-      dom.envStatusText.textContent = 'DB Live';
+      dom.envStatusText.textContent = 'DB connesso';
       if (dom.loginEnvBadge && dom.loginEnvText) {
         dom.loginEnvBadge.className = 'env-pill env-pill--live';
-        dom.loginEnvText.textContent = 'DB MariaDB / XAMPP Connesso';
+        dom.loginEnvText.textContent = 'Database MariaDB connesso';
       }
     }
   }
@@ -1682,27 +1688,19 @@
 
     if (dom.systemStatusBanner) {
       const alerts = [];
-      if (state.systemFlags?.ai_kill_switch) alerts.push('AI Kill-Switch ATTIVO (Chat AI disabilitata per non-Admin)');
-      if (state.systemFlags?.maintenance_mode && isAdmin) alerts.push('Modalità Manutenzione ATTIVA (accesso bloccato ai non-Admin)');
+      if (state.systemFlags?.ai_kill_switch) alerts.push('Blocco AI attivo: assistente disabilitato per chi non è amministratore.');
+      if (state.systemFlags?.maintenance_mode && isAdmin) alerts.push('Manutenzione attiva: accedono solo gli amministratori.');
       if (alerts.length > 0) {
-        dom.systemStatusBanner.textContent = `Stato Emergenza Sistema: ${alerts.join(' · ')}`;
+        dom.systemStatusBanner.textContent = alerts.join(' ');
         dom.systemStatusBanner.hidden = false;
       } else {
         dom.systemStatusBanner.hidden = true;
       }
     }
 
-    const firstName = state.utente ? String(state.utente.nome).split(' ')[0] : 'Ospite';
-    dom.welcomeHeading.textContent = `Benvenuto, ${firstName}!`;
     if (dom.heroRoleChip) {
       dom.heroRoleChip.textContent = roleText;
       dom.heroRoleChip.className = `role-chip role-chip--${state.ruolo}`;
-    }
-    if (dom.heroPosturePill) {
-      const score = state.securityPosture?.score ?? 100;
-      const hashOk = state.securityPosture?.hash_chain?.intact !== false;
-      dom.heroPosturePill.textContent = hashOk ? `${score}% Protetto · SHA-256 OK` : `${score}% · Verifica Audit`;
-      dom.heroPosturePill.className = `posture-badge ${hashOk ? 'posture-badge--ok' : 'posture-badge--warn'}`;
     }
     if (dom.heroNewDocBtn) {
       dom.heroNewDocBtn.disabled = !canUserMutate('documenti', 'POST');
@@ -1845,12 +1843,12 @@
     dom.kpiTeam.textContent = String(state.stats.team ?? state.team.length);
     const activeProjCount = state.progetti.filter((p) => String(p.stato).toLowerCase() === 'attivo').length;
     dom.kpiProgetti.textContent = String(activeProjCount);
-    dom.kpiProgettiFoot.textContent = `${state.progetti.length} totali · ${state.stats.progetti_completati ?? 0} completati`;
+    dom.kpiProgettiFoot.textContent = `${state.progetti.length} totali, ${state.stats.progetti_completati ?? 0} completati`;
     dom.kpiPartner.textContent = String(state.stats.partner ?? state.partner.length);
 
-    if (dom.quickCountSedi) dom.quickCountSedi.textContent = `${state.sedi.length} sedi EMEA`;
-    if (dom.quickCountTeam) dom.quickCountTeam.textContent = `${state.team.length} team operativi`;
-    if (dom.quickCountPartner) dom.quickCountPartner.textContent = `${state.partner.length} partner attivi`;
+    if (dom.quickCountSedi) dom.quickCountSedi.textContent = 'Regione EMEA';
+    if (dom.quickCountTeam) dom.quickCountTeam.textContent = 'Operativi';
+    if (dom.quickCountPartner) dom.quickCountPartner.textContent = 'Collaborazioni in corso';
 
     renderDashboardCharts();
     renderRecentDocs();
@@ -1870,11 +1868,6 @@
   }
 
   function renderDashboardCharts() {
-    const isDark = state.theme === 'dark';
-    const textColor = isDark ? '#94a3b8' : '#64748b';
-    const gridColor = isDark ? 'rgba(148, 163, 184, 0.14)' : '#e2e8f0';
-    const surfaceBg = isDark ? '#111827' : '#ffffff';
-
     if (state.projectsChartInstance) {
       state.projectsChartInstance.destroy();
       state.projectsChartInstance = null;
@@ -1888,84 +1881,173 @@
       return;
     }
 
+    // Colori letti dai token CSS: seguono il tema senza valori duplicati nel JS
+    const css = window.getComputedStyle(document.documentElement);
+    const token = (name) => css.getPropertyValue(name).trim();
+    const fontFamily = token('--font-sans');
+    const textColor = token('--text-muted');
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const baseOptions = {
+      responsive: true,
+      maintainAspectRatio: false,
+      ...(reduceMotion ? { animation: false } : {}),
+    };
+    const tooltip = {
+      backgroundColor: token('--surface-subtle'),
+      borderColor: token('--border-strong'),
+      borderWidth: 1,
+      titleColor: token('--text-primary'),
+      bodyColor: token('--text-secondary'),
+      titleFont: { family: fontFamily, size: 12, weight: '600' },
+      bodyFont: { family: fontFamily, size: 12 },
+      cornerRadius: 6,
+      padding: 10,
+      boxWidth: 8,
+      boxHeight: 8,
+      boxPadding: 4,
+      usePointStyle: true,
+    };
+    const legendLabels = {
+      color: textColor,
+      usePointStyle: true,
+      boxWidth: 8,
+      boxHeight: 8,
+      padding: 14,
+      font: { family: fontFamily, size: 11 },
+    };
+
     const series = getChartSeries();
     if (dom.projectsChartCanvas) {
+      const lineDataset = (label, data, color) => ({
+        label,
+        data,
+        borderColor: color,
+        backgroundColor: color,
+        borderWidth: 2,
+        tension: 0,
+        pointRadius: 0,
+        pointHoverRadius: 4,
+        pointHoverBorderWidth: 2,
+        pointHoverBorderColor: token('--surface'),
+      });
+      const crosshair = {
+        id: 'crosshair',
+        beforeDatasetsDraw(chart) {
+          const active = chart.tooltip?.getActiveElements();
+          if (!active?.length) return;
+          const { ctx, chartArea } = chart;
+          const x = active[0].element.x;
+          ctx.save();
+          ctx.strokeStyle = token('--border-strong');
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(x, chartArea.top);
+          ctx.lineTo(x, chartArea.bottom);
+          ctx.stroke();
+          ctx.restore();
+        },
+      };
+      const axisTicks = { color: textColor, font: { family: fontFamily, size: 11 }, padding: 6 };
+
       state.projectsChartInstance = new window.Chart(dom.projectsChartCanvas.getContext('2d'), {
         type: 'line',
         data: {
           labels: series.labels,
           datasets: [
-            {
-              label: 'Progetti Attivi',
-              data: series.attivi,
-              borderColor: isDark ? '#3b82f6' : '#2563eb',
-              backgroundColor: isDark ? 'rgba(59, 130, 246, 0.2)' : 'rgba(37, 99, 235, 0.14)',
-              fill: true,
-              tension: 0.35,
-              borderWidth: 2.5,
-              pointRadius: 3.5,
-            },
-            {
-              label: 'Completati',
-              data: series.completati,
-              borderColor: isDark ? '#34d399' : '#10b981',
-              backgroundColor: isDark ? 'rgba(52, 211, 153, 0.16)' : 'rgba(16, 185, 129, 0.12)',
-              fill: true,
-              tension: 0.35,
-              borderWidth: 2.5,
-              pointRadius: 3.5,
-            },
+            lineDataset('Attivi', series.attivi, token('--chart-1')),
+            lineDataset('Completati', series.completati, token('--chart-2')),
           ],
         },
         options: {
-          responsive: true,
-          maintainAspectRatio: false,
+          ...baseOptions,
           interaction: { mode: 'index', intersect: false },
           plugins: {
-            legend: { labels: { color: textColor, boxWidth: 10, font: { size: 11 } } },
+            legend: { align: 'start', labels: legendLabels },
+            tooltip,
           },
           scales: {
-            x: { ticks: { color: textColor, font: { size: 11 } }, grid: { display: false } },
-            y: { beginAtZero: true, ticks: { precision: 0, color: textColor, font: { size: 11 } }, grid: { color: gridColor } },
+            x: { ticks: axisTicks, grid: { display: false }, border: { color: token('--border-strong') } },
+            y: { beginAtZero: true, ticks: { ...axisTicks, precision: 0, maxTicksLimit: 5 }, grid: { color: token('--border') }, border: { display: false } },
           },
         },
+        plugins: [crosshair],
       });
     }
 
     if (dom.rbacDocsChartCanvas) {
-      const countDip = state.documenti.filter((d) => d.livello_accesso === 'dipendente').length;
-      const countMgr = state.documenti.filter((d) => d.livello_accesso === 'manager').length;
-      const countAdm = state.documenti.filter((d) => d.livello_accesso === 'admin').length;
+      const labels = ['Dipendente', 'Manager', 'Admin'];
+      const counts = ['dipendente', 'manager', 'admin']
+        .map((level) => state.documenti.filter((d) => d.livello_accesso === level).length);
+      const colors = [token('--chart-level-1'), token('--chart-level-2'), token('--chart-level-3')];
+      dom.rbacDocsChartCanvas.setAttribute(
+        'aria-label',
+        `Documenti per livello di accesso: ${labels.map((l, i) => `${l} ${counts[i]}`).join(', ')}`
+      );
+
+      const centerTotal = {
+        id: 'centerTotal',
+        afterDatasetsDraw(chart) {
+          const arc = chart.getDatasetMeta(0).data[0];
+          if (!arc) return;
+          const total = counts.reduce((sum, n, i) => sum + (chart.getDataVisibility(i) ? n : 0), 0);
+          const { ctx } = chart;
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = token('--text-primary');
+          ctx.font = `600 22px ${fontFamily}`;
+          ctx.fillText(String(total), arc.x, arc.y - 7);
+          ctx.fillStyle = textColor;
+          ctx.font = `11px ${fontFamily}`;
+          ctx.fillText('documenti', arc.x, arc.y + 12);
+          ctx.restore();
+        },
+      };
 
       state.rbacChartInstance = new window.Chart(dom.rbacDocsChartCanvas.getContext('2d'), {
         type: 'doughnut',
         data: {
-          labels: ['Dipendente', 'Manager', 'Admin'],
+          labels,
           datasets: [{
-            data: [countDip, countMgr, countAdm],
-            backgroundColor: [
-              isDark ? '#38bdf8' : '#0284c7',
-              isDark ? '#818cf8' : '#4f46e5',
-              isDark ? '#fb923c' : '#ea580c',
-            ],
-            borderColor: surfaceBg,
+            data: counts,
+            backgroundColor: colors,
+            borderColor: token('--surface'),
             borderWidth: 2,
+            hoverOffset: 0,
           }],
         },
         options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: '62%',
+          ...baseOptions,
+          cutout: '78%',
           plugins: {
-            legend: { position: 'bottom', labels: { color: textColor, boxWidth: 10, font: { size: 11 } } },
+            tooltip: {
+              ...tooltip,
+              callbacks: { label: (ctx) => ` ${ctx.parsed} ${ctx.parsed === 1 ? 'documento' : 'documenti'}` },
+            },
+            legend: {
+              position: 'bottom',
+              labels: {
+                ...legendLabels,
+                generateLabels: (chart) => labels.map((label, i) => ({
+                  text: `${label} ${counts[i]}`,
+                  fillStyle: colors[i],
+                  strokeStyle: colors[i],
+                  fontColor: textColor,
+                  pointStyle: 'circle',
+                  hidden: !chart.getDataVisibility(i),
+                  index: i,
+                })),
+              },
+            },
           },
         },
+        plugins: [centerTotal],
       });
     }
   }
 
   function renderRecentDocs() {
-    dom.recentDocsSubtitle.textContent = `${state.documenti.length} accessibili come ${ROLE_LABELS[state.ruolo] || state.ruolo}`;
+    dom.recentDocsSubtitle.textContent = `${state.documenti.length} visibili al ruolo ${ROLE_LABELS[state.ruolo] || state.ruolo}`;
     const q = (state.bentoDocQuery || '').trim().toLowerCase();
     const filtered = state.documenti.filter((doc) => {
       if (!q) return true;
@@ -2013,12 +2095,12 @@
 
   /* ==================== VISTE DEDICATE CRUD, AUDIT SHA-256, IMPOSTAZIONI ==================== */
   const ENTITY_META = {
-    sedi: { title: 'Sedi Aziendali', subtitle: 'Hub geografici aziendali e presenza territoriale.' },
-    team: { title: 'Team Operativi', subtitle: 'Squadre ingegneristiche, divisioni e referenti.' },
-    progetti: { title: 'Progetti Aziendali', subtitle: 'Iniziative strategiche Cloud, DevOps, AI e Cybersecurity.' },
-    partner: { title: 'Partner Strategici', subtitle: 'Ecosistema di fornitori e alleanze tecnologiche.' },
-    documenti: { title: 'Archivio Documenti VaultMind', subtitle: 'Documentazione indicizzata per l\'AI RAG con cronologia versioni e controllo RBAC.' },
-    utenti: { title: 'Utenti & Permessi RBAC (Admin Unico)', subtitle: 'Gestione profili aziendali: è consentito un solo account Admin; puoi creare e gestire Manager e Dipendenti.' },
+    sedi: { title: 'Sedi', subtitle: 'Uffici aziendali e città in cui si trovano.' },
+    team: { title: 'Team', subtitle: 'Squadre, divisioni e referenti.' },
+    progetti: { title: 'Progetti', subtitle: 'Progetti cloud, DevOps, AI e sicurezza.' },
+    partner: { title: 'Partner', subtitle: 'Fornitori e partner tecnologici.' },
+    documenti: { title: 'Documenti', subtitle: 'Documenti consultabili dall\'assistente, con versioni e accesso per ruolo.' },
+    utenti: { title: 'Utenti e permessi', subtitle: 'È previsto un solo account Admin. Puoi creare e gestire Manager e Dipendenti.' },
   };
 
   function getFilteredItemsForEntity(entity) {
@@ -2082,7 +2164,7 @@
         actionsWrap.appendChild(editBtn);
       }
       if (entity === 'utenti' && state.ruolo === 'admin') {
-        const resetBtn = el('button', 'btn btn-outline btn-sm', 'Reset PWD');
+        const resetBtn = el('button', 'btn btn-outline btn-sm', 'Reset password');
         resetBtn.type = 'button';
         resetBtn.addEventListener('click', () => openResetPasswordModal(item));
         actionsWrap.appendChild(resetBtn);
@@ -2100,7 +2182,7 @@
         delBtn.addEventListener('click', () => handleDeleteEntity(entity, item));
         actionsWrap.appendChild(delBtn);
       } else if (entity === 'utenti' && item.ruolo === 'admin') {
-        actionsWrap.appendChild(el('span', 'recent-doc-meta', 'Admin Unico'));
+        actionsWrap.appendChild(el('span', 'recent-doc-meta', 'Unico admin'));
       }
       if (actionsWrap.children.length === 0) {
         actionsWrap.appendChild(el('span', 'recent-doc-meta', 'Sola lettura'));
@@ -2117,31 +2199,31 @@
 
   function getColumnsForEntity(entity) {
     switch (entity) {
-      case 'sedi': return ['ID', 'Nome Sede', 'Città', 'Paese', 'Utenti / Team'];
+      case 'sedi': return ['ID', 'Sede', 'Città', 'Paese', 'Utenti e team'];
       case 'team': return ['Team', 'Divisione', 'Sede', 'Responsabile', 'Descrizione'];
       case 'progetti': return ['Progetto', 'Divisione', 'Stato', 'Responsabile', 'Descrizione'];
       case 'partner': return ['Partner', 'Settore', 'Paese', 'Referente', 'Stato'];
-      case 'documenti': return ['Formato', 'Titolo & Estratto', 'Categoria', 'Livello RBAC', 'Progetto / Autore'];
-      case 'utenti': return ['Utente & Email', 'Ruolo RBAC', 'Reparto', 'Sede', 'Sicurezza Account'];
+      case 'documenti': return ['Formato', 'Titolo ed estratto', 'Categoria', 'Livello RBAC', 'Progetto / Autore'];
+      case 'utenti': return ['Utente ed email', 'Ruolo RBAC', 'Reparto', 'Sede', 'Stato account'];
       default: return [];
     }
   }
 
   function buildRowCellsForEntity(entity, item) {
     if (entity === 'sedi') {
-      return [el('td', '', `#${item.id}`), el('td', '', item.nome), el('td', '', item.citta), el('td', '', item.paese), el('td', '', `${item.utenti_count ?? 0} utenti · ${item.team_count ?? 0} team`)];
+      return [el('td', '', `#${item.id}`), el('td', '', item.nome), el('td', '', item.citta), el('td', '', item.paese), el('td', '', `${item.utenti_count ?? 0} ${Number(item.utenti_count) === 1 ? 'utente' : 'utenti'}, ${item.team_count ?? 0} team`)];
     }
     if (entity === 'team') {
       return [el('td', '', item.nome), el('td', '', item.divisione), el('td', '', item.sede_nome || 'N/D'), el('td', '', item.responsabile_nome || 'N/D'), el('td', '', item.descrizione || '-')];
     }
     if (entity === 'progetti') {
       const tdStatus = el('td');
-      tdStatus.appendChild(el('span', 'role-chip role-chip--dipendente', String(item.stato || 'attivo').toUpperCase()));
+      tdStatus.appendChild(el('span', 'role-chip role-chip--dipendente', String(item.stato || 'attivo').replace(/_/g, ' ').replace(/^./, (ch) => ch.toUpperCase())));
       return [el('td', '', item.nome), el('td', '', item.divisione), tdStatus, el('td', '', item.responsabile_nome || 'N/D'), el('td', '', item.descrizione || '-')];
     }
     if (entity === 'partner') {
       const tdStatus = el('td');
-      tdStatus.appendChild(el('span', 'role-chip role-chip--manager', String(item.stato || 'attivo').toUpperCase()));
+      tdStatus.appendChild(el('span', 'role-chip role-chip--manager', String(item.stato || 'attivo').replace(/_/g, ' ').replace(/^./, (ch) => ch.toUpperCase())));
       return [el('td', '', item.nome), el('td', '', item.settore), el('td', '', item.paese), el('td', '', item.referente || '-'), tdStatus];
     }
     if (entity === 'utenti') {
@@ -2160,7 +2242,7 @@
         tdSec.appendChild(el('span', 'widget-pill', '2FA ON'));
       }
       if (Number(item.must_change_password) === 1 || item.must_change_password === true) {
-        tdSec.appendChild(el('span', 'widget-pill', 'Cambio PWD'));
+        tdSec.appendChild(el('span', 'widget-pill', 'Cambio password richiesto'));
       }
 
       return [tdUser, tdRole, el('td', '', item.reparto || '-'), el('td', '', item.sede_nome || 'N/D'), tdSec];
@@ -2261,15 +2343,15 @@
     const isAdmin = state.ruolo === 'admin';
     if (dom.accessViewSubtitle) {
       dom.accessViewSubtitle.textContent = isAdmin
-        ? 'Storico completo dei login riusciti, tentativi falliti, blocchi brute-force e logout.'
-        : 'Storico personale degli accessi registrati per il tuo account aziendale.';
+        ? 'Accessi riusciti e falliti, blocchi e disconnessioni di tutti gli utenti.'
+        : 'Gli accessi registrati per il tuo account.';
     }
 
     if (dom.accessRbacNotice) {
       dom.accessRbacNotice.hidden = false;
       if (isAdmin) {
         dom.accessRbacNotice.className = 'integrity-banner integrity-banner--ok';
-        dom.accessRbacNotice.textContent = 'Visibilità Admin completa: stai consultando il registro accessi di tutta l\'organizzazione VaultMind AI.';
+        dom.accessRbacNotice.textContent = 'Come amministratore vedi gli accessi di tutti gli utenti.';
       } else {
         dom.accessRbacNotice.className = 'integrity-banner integrity-banner--warn';
         dom.accessRbacNotice.textContent = `Vista RBAC limitata (${ROLE_LABELS[state.ruolo] || state.ruolo}): per policy di sicurezza puoi consultare solo i tuoi accessi personali.`;
@@ -2407,38 +2489,38 @@
       status: 'Protetto',
       controls: [
         { label: 'PDO Prepared Statements (Emulate=false)', active: true },
-        { label: 'Protezione CSRF & Session Hardening', active: true },
+        { label: 'Protezione CSRF e delle sessioni', active: true },
         { label: 'DLP / PII Masking + Anti-Prompt Injection', active: true },
       ],
     };
 
     const cardSec = el('article', 'surface-card settings-card');
-    cardSec.appendChild(el('h2', '', 'Security Posture & Controlli OWASP'));
+    cardSec.appendChild(el('h2', '', 'Controlli di sicurezza OWASP'));
 
     const scoreBox = el('div', 'posture-score-row');
-    scoreBox.append(el('span', '', `Stato Sistema: ${posture.status}`), el('strong', 'posture-score-val', `${posture.score}% Protetto`));
+    scoreBox.append(el('span', '', `Stato: ${posture.status}`), el('strong', 'posture-score-val', `${posture.score}% dei controlli attivi`));
     cardSec.appendChild(scoreBox);
 
     const secList = el('div', 'kv-list');
     (posture.controls || []).forEach((c) => {
       const row = el('div', 'kv-item');
-      row.append(el('span', '', c.label), el('strong', '', c.active ? 'ATTIVO' : 'VERIFICARE'));
+      row.append(el('span', '', c.label), el('strong', '', c.active ? 'Attivo' : 'Da verificare'));
       secList.appendChild(row);
     });
     cardSec.appendChild(secList);
 
     const cardConn = el('article', 'surface-card settings-card');
-    cardConn.appendChild(el('h2', '', 'Connettore Database "Plug & Play" & RBAC'));
+    cardConn.appendChild(el('h2', '', 'Database e ruoli'));
     const connList = el('div', 'kv-list');
     [
-      ['Modalità Attiva', state.demoMode ? 'Demo Statica (localStorage)' : 'Live XAMPP / PDO'],
-      ['DB Driver (.env)', state.dbMeta.driver || 'mysql'],
-      ['Host & Porta', `${state.dbMeta.host || '127.0.0.1'}:${state.dbMeta.port || '3306'}`],
+      ['Modalità', state.demoMode ? 'Demo statica (localStorage)' : 'Live XAMPP / PDO'],
+      ['Driver database (.env)', state.dbMeta.driver || 'mysql'],
+      ['Host e porta', `${state.dbMeta.host || '127.0.0.1'}:${state.dbMeta.port || '3306'}`],
       ['Database', state.dbMeta.dbname || 'prova1'],
       ['Modello AI (.env)', state.dbMeta.ai_model || 'gemini-2.5-flash'],
-      ['Timeout Sessione', `${state.dbMeta.session_timeout_minutes || 15} minuti`],
+      ['Scadenza sessione', `${state.dbMeta.session_timeout_minutes || 15} minuti`],
       ['Anti Brute-Force', `${state.dbMeta.login_max_attempts || 5} tentativi / ${state.dbMeta.login_lockout_minutes || 5} min`],
-      ['AI Rate Limit', `${state.rateLimit.quota_massima} richieste / ora`],
+      ['Limite domande AI', `${state.rateLimit.quota_massima} richieste / ora`],
     ].forEach(([k, v]) => {
       const row = el('div', 'kv-item');
       row.append(el('span', '', k), el('strong', '', v));
@@ -2450,16 +2532,16 @@
 
     if (state.ruolo === 'admin') {
       const cardGov = el('article', 'surface-card settings-card');
-      cardGov.appendChild(el('h2', '', 'Governance & Controlli Emergenza (Admin)'));
+      cardGov.appendChild(el('h2', '', 'Controlli di emergenza'));
 
       const aiOn = Boolean(state.systemFlags?.ai_kill_switch);
       const rowAi = el('div', 'gov-toggle-row');
       const metaAi = el('div', 'gov-toggle-meta');
       metaAi.append(
-        el('strong', '', 'AI Kill-Switch Globale'),
-        el('span', '', aiOn ? 'ATTIVO: Chat AI bloccata per Manager e Dipendenti (HTTP 503).' : 'Disattivato: Chat AI operativa per tutti i ruoli autorizzati.')
+        el('strong', '', 'Blocco dell\'assistente AI'),
+        el('span', '', aiOn ? 'Attivo: assistente bloccato per Manager e Dipendenti (HTTP 503).' : 'Disattivato: l\'assistente è disponibile per i ruoli autorizzati.')
       );
-      const btnAi = el('button', `btn btn-sm ${aiOn ? 'btn-danger-ghost' : 'btn-outline'}`, aiOn ? 'Disattiva Kill-Switch' : 'Attiva Kill-Switch');
+      const btnAi = el('button', `btn btn-sm ${aiOn ? 'btn-danger-ghost' : 'btn-outline'}`, aiOn ? 'Disattiva blocco' : 'Attiva blocco');
       btnAi.type = 'button';
       btnAi.addEventListener('click', () => toggleSystemFlag('ai_kill_switch', !aiOn));
       rowAi.append(metaAi, btnAi);
@@ -2469,15 +2551,15 @@
       const metaMaint = el('div', 'gov-toggle-meta');
       metaMaint.append(
         el('strong', '', 'Modalità Manutenzione'),
-        el('span', '', maintOn ? 'ATTIVA: accessi e API bloccati per tutti i non-Admin.' : 'Disattivata: accesso normale consentito a tutti gli utenti.')
+        el('span', '', maintOn ? 'Attiva: accessi e API bloccati per chi non è amministratore.' : 'Disattivata: tutti gli utenti possono accedere.')
       );
-      const btnMaint = el('button', `btn btn-sm ${maintOn ? 'btn-danger-ghost' : 'btn-outline'}`, maintOn ? 'Disattiva Manutenzione' : 'Attiva Manutenzione');
+      const btnMaint = el('button', `btn btn-sm ${maintOn ? 'btn-danger-ghost' : 'btn-outline'}`, maintOn ? 'Disattiva manutenzione' : 'Attiva manutenzione');
       btnMaint.type = 'button';
       btnMaint.addEventListener('click', () => toggleSystemFlag('maintenance_mode', !maintOn));
       rowMaint.append(metaMaint, btnMaint);
 
       const snapBox = el('div', 'snapshot-actions');
-      const snapExportBtn = el('button', 'btn btn-primary btn-sm', 'Esporta Snapshot JSON');
+      const snapExportBtn = el('button', 'btn btn-primary btn-sm', 'Esporta snapshot JSON');
       snapExportBtn.type = 'button';
       snapExportBtn.addEventListener('click', downloadSnapshotJson);
 
@@ -2490,7 +2572,7 @@
         if (f) handleRestoreSnapshotFile(f);
         snapRestoreInput.value = '';
       });
-      const snapRestoreBtn = el('button', 'btn btn-outline btn-sm', 'Importa / Ripristina Snapshot');
+      const snapRestoreBtn = el('button', 'btn btn-outline btn-sm', 'Ripristina da snapshot');
       snapRestoreBtn.type = 'button';
       snapRestoreBtn.addEventListener('click', () => snapRestoreInput.click());
 
@@ -2501,7 +2583,7 @@
 
     if (window.vaultmindDesktop && window.vaultmindDesktop.isDesktop) {
       const cardDesk = el('article', 'surface-card settings-card');
-      cardDesk.appendChild(el('h2', '', 'App Desktop Windows — Server Aziendale'));
+      cardDesk.appendChild(el('h2', '', 'App desktop: server aziendale'));
       cardDesk.appendChild(el('p', 'card-subtitle', 'Collega un server PHP/MariaDB aziendale oppure usa la modalità locale offline autonoma.'));
 
       const urlField = el('div', 'form-field');
@@ -2580,7 +2662,7 @@
       }
 
       dom.dbTestResultCard.hidden = false;
-      const head = el('h2', '', `Diagnostica PDO OK — Latenza: ${res.latency_ms} ms`);
+      const head = el('h2', '', `Connessione riuscita, latenza ${res.latency_ms} ms`);
       const sub = el('p', 'card-subtitle', `${res.driver_label} · Versione: ${res.version} · DB: ${res.dbname} (${res.host}:${res.port})`);
       const pills = el('div', 'table-pills-grid');
       (res.tables || []).forEach((t) => {
@@ -2607,7 +2689,7 @@
         state.systemFlags = { ...state.demoStore.system_flags };
         const act = flagName === 'ai_kill_switch' ? 'AI_KILL_SWITCH' : 'MAINTENANCE_MODE';
         const msg = flagName === 'ai_kill_switch'
-          ? (nextEnabled ? 'AI Kill-Switch ATTIVATO: Chat AI disabilitata per utenti non-Admin.' : 'AI Kill-Switch DISATTIVATO.')
+          ? (nextEnabled ? 'Blocco AI attivato: assistente disabilitato per chi non è amministratore.' : 'Blocco AI disattivato.')
           : (nextEnabled ? 'Modalità Manutenzione ATTIVATA.' : 'Modalità Manutenzione DISATTIVATA.');
         await pushDemoAudit(state.utente, state.ruolo, act, 'system', msg, nextEnabled ? 'critical' : 'warning');
         pushDemoActivity(state.utente, state.ruolo, 'GOVERNANCE', 'system', msg, flagName);
@@ -2625,7 +2707,7 @@
       if (state.activeView === 'activity') renderControlRoomGovernanceButtons();
       showToast(
         flagName === 'ai_kill_switch'
-          ? (nextEnabled ? 'AI Kill-Switch attivato!' : 'AI Kill-Switch disattivato.')
+          ? (nextEnabled ? 'Blocco AI attivato.' : 'Blocco AI disattivato.')
           : (nextEnabled ? 'Modalità Manutenzione attivata!' : 'Modalità Manutenzione disattivata.'),
         nextEnabled ? 'warning' : 'success'
       );
@@ -2637,12 +2719,12 @@
   function renderControlRoomGovernanceButtons() {
     if (dom.ctrlAiKillSwitchBtn) {
       const aiOn = Boolean(state.systemFlags?.ai_kill_switch);
-      dom.ctrlAiKillSwitchBtn.textContent = `AI Kill-Switch: ${aiOn ? 'ON' : 'OFF'}`;
+      dom.ctrlAiKillSwitchBtn.textContent = `Blocco AI: ${aiOn ? 'attivo' : 'disattivo'}`;
       dom.ctrlAiKillSwitchBtn.className = `btn btn-sm ${aiOn ? 'btn-danger-ghost' : 'btn-outline'}`;
     }
     if (dom.ctrlMaintenanceBtn) {
       const mOn = Boolean(state.systemFlags?.maintenance_mode);
-      dom.ctrlMaintenanceBtn.textContent = `Manutenzione: ${mOn ? 'ON' : 'OFF'}`;
+      dom.ctrlMaintenanceBtn.textContent = `Manutenzione: ${mOn ? 'attiva' : 'disattiva'}`;
       dom.ctrlMaintenanceBtn.className = `btn btn-sm ${mOn ? 'btn-danger-ghost' : 'btn-outline'}`;
     }
   }
@@ -2663,7 +2745,7 @@
       const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json;charset=utf-8;' });
       triggerFileDownload(blob, `vaultmind-snapshot-${new Date().toISOString().slice(0, 10)}.json`);
       await pushDemoAudit(state.utente, state.ruolo, 'SNAPSHOT_EXPORT', 'system', 'Esportato snapshot JSON completo.', 'info');
-      showToast('Snapshot JSON esportato!', 'success');
+      showToast('Snapshot JSON esportato.', 'success');
       return;
     }
     window.location.href = 'api/system.php?download=snapshot';
@@ -2705,7 +2787,7 @@
         });
       }
       await loadDashboardData();
-      showToast('Snapshot dati ripristinato con successo!', 'success');
+      showToast('Snapshot dati ripristinato con successo.', 'success');
     } catch (err) {
       showToast(err.message || 'Errore durante il ripristino dello snapshot.', 'error');
     }
@@ -2791,7 +2873,7 @@
       state.activitySummaries = data.summaries;
       renderActivityControlRoomView();
     } catch (err) {
-      showToast(err.message || 'Impossibile caricare la Control Room Attività.', 'error');
+      showToast(err.message || 'Impossibile caricare le attività utenti.', 'error');
     }
   }
 
@@ -2880,7 +2962,7 @@
       state.activityEvents.slice(0, 80).forEach((ev) => {
         lines.push(`[${formatTimestamp(ev.creato_il)}] [${ev.tipo_evento}] @${ev.username} (${ev.sezione}) -> ${ev.azione}${ev.risorsa ? ' · ' + ev.risorsa : ''}`);
       });
-      exportLinesToPdf('VaultMind AI — Control Room Attività', lines, 'vaultmind-activity');
+      exportLinesToPdf('VaultMind AI: attività utenti', lines, 'vaultmind-activity');
       return;
     }
     if (state.demoMode) {
@@ -2893,7 +2975,7 @@
         const csv = '\uFEFF' + [headers.map(esc).join(';'), ...state.activityEvents.map((ev) => [ev.id, ev.creato_il, ev.username, ev.ruolo, ev.tipo_evento, ev.sezione, ev.azione, ev.risorsa || '', ev.ip_address].map(esc).join(';'))].join('\r\n');
         triggerFileDownload(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), `vaultmind-activity-${new Date().toISOString().slice(0, 10)}.csv`);
       }
-      showToast(`Export ${format.toUpperCase()} Control Room completato!`, 'success');
+      showToast(`Esportazione ${format.toUpperCase()} completata.`, 'success');
       return;
     }
     const params = new URLSearchParams({ download: format });
@@ -2956,7 +3038,7 @@
         });
       }
       await loadDashboardData();
-      showToast('Dati profilo salvati con successo!', 'success');
+      showToast('Dati profilo salvati con successo.', 'success');
     } catch (err) {
       showToast(err.message || 'Errore salvataggio profilo.', 'error');
     } finally {
@@ -3003,7 +3085,7 @@
       if (dom.profConfirmPwd) dom.profConfirmPwd.value = '';
       if (dom.profPwdFill) { dom.profPwdFill.style.width = '0%'; dom.profPwdFill.className = 'pw-meter-fill'; }
       await loadDashboardData();
-      showToast('Password aggiornata in sicurezza!', 'success');
+      showToast('Password aggiornata.', 'success');
     } catch (err) {
       showToast(err.message || 'Impossibile aggiornare la password.', 'error');
     } finally {
@@ -3070,7 +3152,7 @@
       }
       state.pending2faSecret = null;
       await loadDashboardData();
-      showToast('Autenticazione a 2 fattori (2FA) attivata!', 'success');
+      showToast('Autenticazione a 2 fattori (2FA) attivata.', 'success');
     } catch (err) {
       showToast(err.message || 'Verifica codice 2FA non riuscita.', 'error');
     }
@@ -3112,9 +3194,9 @@
   async function openDocVersionsModal(doc) {
     if (!doc || !dom.docVersionsModal) return;
     state.activeVersionsDoc = doc;
-    dom.docVersionsTitle.textContent = `Cronologia Versioni — ${doc.titolo}`;
+    dom.docVersionsTitle.textContent = `Cronologia versioni: ${doc.titolo}`;
     dom.docVersionsModal.hidden = false;
-    dom.docVersionsList.replaceChildren(el('div', 'empty-box', 'Caricamento cronologia...'));
+    dom.docVersionsList.replaceChildren(el('div', 'empty-box', 'Caricamento cronologia…'));
 
     try {
       let versions = [];
@@ -3213,7 +3295,7 @@
         openDocViewerModal(updatedDoc, false);
       }
       await loadDashboardData();
-      showToast(`Versione v${version.version_number} ripristinata con successo!`, 'success');
+      showToast(`Versione v${version.version_number} ripristinata con successo.`, 'success');
     } catch (err) {
       showToast(err.message || 'Errore ripristino versione.', 'error');
     }
@@ -3271,7 +3353,7 @@
 
   async function runPenetrationSelfTest() {
     if (state.ruolo !== 'admin') {
-      showToast('Penetration Self-Test riservato esclusivamente all\'Admin.', 'error');
+      showToast('Il test di sicurezza è riservato all\'amministratore.', 'error');
       return;
     }
     if (dom.runSelfTestBtn) dom.runSelfTestBtn.disabled = true;
@@ -3287,11 +3369,11 @@
           { id: 'aes_256_gcm', label: 'Crittografia At-Rest AES-256-GCM (Live / Policy Demo)', passed: Boolean(window.crypto?.subtle), detail: window.crypto?.subtle ? 'Web Crypto + AES-256-GCM attivo su backend PHP.' : 'Fallback locale attivo.' },
           { id: 'password_hashing', label: 'Hashing Password Forte (Argon2id + Password History)', passed: true, detail: 'Policy minima 10 caratteri + controllo storico attivo su server PHP.' },
           { id: 'dlp_pii_masking', label: 'Protezione DLP / PII Masking Outbound', passed: dlpProbe.maskedCount >= 2, detail: 'IBAN e Codice Fiscale oscurati prima di Gemini.' },
-          { id: 'direct_prompt_injection', label: 'LLM Shield — Direct Prompt Injection', passed: dirProbe.blocked, detail: `Bloccato (${dirProbe.matchedRule || 'ok'}).` },
-          { id: 'indirect_prompt_injection', label: 'LLM Firewall v2 — Indirect Prompt Injection', passed: indProbe.blocked, detail: `Bloccato (${indProbe.matchedRules.join(', ')}).` },
+          { id: 'direct_prompt_injection', label: 'Prompt injection diretta', passed: dirProbe.blocked, detail: `Bloccato (${dirProbe.matchedRule || 'ok'}).` },
+          { id: 'indirect_prompt_injection', label: 'Prompt injection indiretta', passed: indProbe.blocked, detail: `Bloccato (${indProbe.matchedRules.join(', ')}).` },
           { id: 'payload_scanner', label: 'Scanner Payload Malevoli & Formula CSV', passed: payloadProbe.malicious && sanitizeCsvCell('=cmd|calc').startsWith("'="), detail: 'Tag script/PHP e formule CSV neutralizzati.' },
           { id: 'audit_hash_chain', label: 'Integrità Catena Audit SHA-256', passed: Boolean(hc.intact), detail: `Catena integra su ${hc.checked_rows} record.` },
-          { id: 'hmac_forensic', label: 'Firma Forense Report SIEM HMAC-SHA256', passed: true, detail: 'Firma e verifica integrità operative.' },
+          { id: 'hmac_forensic', label: 'Firma del report HMAC-SHA256', passed: true, detail: 'Firma e verifica integrità operative.' },
         ];
         const passed = tests.filter((t) => t.passed).length;
         data = { passed, total: tests.length, all_passed: passed === tests.length, tests, executed_at: nowSql() };
@@ -3303,9 +3385,9 @@
       state.selfTestResults = data;
       renderSelfTestPanel();
       await loadDashboardData();
-      showToast(`Self-Test completato: ${data.passed}/${data.total} controlli superati.`, data.all_passed ? 'success' : 'warning');
+      showToast(`Test completato: ${data.passed}/${data.total} controlli superati.`, data.all_passed ? 'success' : 'warning');
     } catch (err) {
-      showToast(err.message || 'Impossibile eseguire il Penetration Self-Test.', 'error');
+      showToast(err.message || 'Impossibile eseguire il test di sicurezza.', 'error');
     } finally {
       if (dom.runSelfTestBtn) dom.runSelfTestBtn.disabled = false;
     }
@@ -3331,7 +3413,7 @@
         dom.siemVerifyBanner.className = `integrity-banner ${res.valid ? 'integrity-banner--ok' : 'integrity-banner--fail'}`;
         dom.siemVerifyBanner.textContent = `${res.reason}${res.signed_at ? ` (Firmato: ${formatTimestamp(res.signed_at)})` : ''}`;
       }
-      showToast(res.valid ? 'Firma report HMAC-SHA256 valida!' : 'ATTENZIONE: firma report NON valida!', res.valid ? 'success' : 'error');
+      showToast(res.valid ? 'Firma report HMAC-SHA256 valida.' : 'ATTENZIONE: firma report NON valida.', res.valid ? 'success' : 'error');
     } catch (err) {
       if (dom.siemVerifyBanner) {
         dom.siemVerifyBanner.hidden = false;
@@ -3352,11 +3434,11 @@
     }
     dom.ipBlocklistCard.hidden = false;
     if (dom.ipBlocklistSubtitle) {
-      dom.ipBlocklistSubtitle.textContent = `Blocco Zero-Trust persistente su tutte le API (tuo IP protetto: ${state.clientIp || '127.0.0.1'}).`;
+      dom.ipBlocklistSubtitle.textContent = `Il blocco vale per tutte le API. Il tuo IP (${state.clientIp || '127.0.0.1'}) è escluso.`;
     }
     const rows = state.blockedIps || [];
     if (rows.length === 0) {
-      dom.blockedIpsTableContainer.replaceChildren(el('div', 'empty-box', 'Nessun indirizzo IP attualmente bloccato nella Blocklist.'));
+      dom.blockedIpsTableContainer.replaceChildren(el('div', 'empty-box', 'Nessun indirizzo IP bloccato.'));
       return;
     }
     const table = el('table', 'data-table');
@@ -3417,7 +3499,7 @@
         if (Array.isArray(res.blocked_ips)) state.blockedIps = res.blocked_ips;
         await loadDashboardData();
       }
-      showToast(`IP ${ip} bloccato nella Blocklist Zero-Trust.`, 'warning');
+      showToast(`IP ${ip} bloccato.`, 'warning');
     } catch (err) {
       showToast(err.message || 'Impossibile bloccare questo IP.', 'error');
     }
@@ -3457,11 +3539,12 @@
 
     const m = computeSiemMetricsClient();
     const cards = [
-      ['Prompt Injection Bloccate', `${m.prompt_injections_blocked} (${m.indirect_injections_blocked} indirect)`],
-      ['Allarmi Honeypot / Canary', String(m.canary_triggers)],
-      ['Redazioni DLP Outbound', String(m.dlp_redactions)],
-      ['Login Falliti / Bloccati', String(m.failed_or_blocked_logins)],
-      ['Upload Bloccati · SHA-256', `${m.malicious_uploads_blocked} · ${m.hash_chain_intact ? `OK (${m.checked_rows})` : 'ALLERTA'}`],
+      ['Prompt injection bloccate', `${m.prompt_injections_blocked} (${m.indirect_injections_blocked} indirette)`],
+      ['Allarmi documenti esca', String(m.canary_triggers)],
+      ['Dati oscurati (DLP)', String(m.dlp_redactions)],
+      ['Accessi falliti e blocchi', String(m.failed_or_blocked_logins)],
+      ['Upload bloccati', String(m.malicious_uploads_blocked)],
+      ['Integrità audit', m.hash_chain_intact ? `Verificata (${m.checked_rows})` : 'Non valida'],
     ].map(([label, val]) => {
       const card = el('article', 'siem-stat-card');
       card.append(el('span', '', label), el('strong', '', val));
@@ -3582,7 +3665,7 @@
     if (dom.radarFailedLogins) dom.radarFailedLogins.textContent = String(m.failed_or_blocked_logins);
     if (dom.radarUploadCount) dom.radarUploadCount.textContent = `${m.malicious_uploads_blocked} upload bloccati`;
     if (dom.radarHashStatus) {
-      dom.radarHashStatus.textContent = m.hash_chain_intact ? 'Integra' : 'Manomessa';
+      dom.radarHashStatus.textContent = m.hash_chain_intact ? 'Integrità: verificata' : 'Integrità: non valida';
       dom.radarHashStatus.className = `radar-stat-val ${m.hash_chain_intact ? 'radar-stat-val--ok' : 'radar-stat-val--crit'}`;
     }
 
@@ -3612,7 +3695,7 @@
     const pct = Math.round((rem / max) * 100);
 
     dom.rateWidgetRemaining.textContent = `${rem} / ${max}`;
-    dom.rateResetPill.textContent = `Reset: ${resetMin} min`;
+    dom.rateResetPill.textContent = `Reset tra ${resetMin} min`;
     dom.rateProgressBar.style.width = `${pct}%`;
     dom.rateProgressTrack.setAttribute('aria-valuemax', String(max));
     dom.rateProgressTrack.setAttribute('aria-valuenow', String(rem));
@@ -3631,9 +3714,11 @@
   function openCrudModal(entity, existingItem = null) {
     const isEdit = existingItem !== null;
     state.crudContext = { entity, id: isEdit ? existingItem.id : null };
+    const nomi = { sedi: 'sede', team: 'team', progetti: 'progetto', partner: 'partner', documenti: 'documento', utenti: 'utente' };
+    const nomeEntita = nomi[entity] || entity;
     dom.crudModalTitle.textContent = isEdit
-      ? `Modifica ${entity.slice(0, 1).toUpperCase() + entity.slice(1)}`
-      : `Nuovo elemento in ${entity}`;
+      ? `Modifica ${nomeEntita}`
+      : `${entity === 'sedi' ? 'Nuova' : 'Nuovo'} ${nomeEntita}`;
 
     dom.crudFormFields.replaceChildren(...buildCrudFields(entity, existingItem));
     dom.crudModal.hidden = false;
@@ -3729,11 +3814,11 @@
     const allowedLevels = ROLE_LEVELS[state.ruolo] || ['dipendente'];
 
     if (entity === 'sedi') {
-      return [createInputField('nome', 'Nome Sede *', 'text', v.nome), createInputField('citta', 'Città *', 'text', v.citta), createInputField('paese', 'Paese *', 'text', v.paese)];
+      return [createInputField('nome', 'Nome sede *', 'text', v.nome), createInputField('citta', 'Città *', 'text', v.citta), createInputField('paese', 'Paese *', 'text', v.paese)];
     }
     if (entity === 'team') {
       return [
-        createInputField('nome', 'Nome Team *', 'text', v.nome),
+        createInputField('nome', 'Nome team *', 'text', v.nome),
         createInputField('divisione', 'Divisione *', 'text', v.divisione),
         createInputField('sede_id', 'Sede', 'select', v.sede_id ?? '', false, sedeOpts),
         createInputField('responsabile_id', 'Responsabile', 'select', v.responsabile_id ?? '', false, userOpts),
@@ -3742,13 +3827,13 @@
     }
     if (entity === 'progetti') {
       return [
-        createInputField('nome', 'Nome Progetto *', 'text', v.nome),
+        createInputField('nome', 'Nome progetto *', 'text', v.nome),
         createInputField('divisione', 'Divisione *', 'text', v.divisione),
         createInputField('stato', 'Stato', 'select', v.stato || 'attivo', true, [
           { value: 'attivo', label: 'Attivo' },
           { value: 'completato', label: 'Completato' },
           { value: 'pianificato', label: 'Pianificato' },
-          { value: 'in_pausa', label: 'In Pausa' },
+          { value: 'in_pausa', label: 'In pausa' },
         ]),
         createInputField('responsabile_id', 'Responsabile', 'select', v.responsabile_id ?? '', false, userOpts),
         createInputField('descrizione', 'Descrizione', 'textarea', v.descrizione, false),
@@ -3756,11 +3841,11 @@
     }
     if (entity === 'partner') {
       return [
-        createInputField('nome', 'Nome Partner *', 'text', v.nome),
+        createInputField('nome', 'Nome partner *', 'text', v.nome),
         createInputField('settore', 'Settore *', 'text', v.settore),
         createInputField('paese', 'Paese *', 'text', v.paese),
         createInputField('referente', 'Referente', 'text', v.referente, false),
-        createInputField('stato', 'Stato', 'select', v.stato || 'attivo', true, [{ value: 'attivo', label: 'Attivo' }, { value: 'in_valutazione', label: 'In Valutazione' }]),
+        createInputField('stato', 'Stato', 'select', v.stato || 'attivo', true, [{ value: 'attivo', label: 'Attivo' }, { value: 'in_valutazione', label: 'In valutazione' }]),
       ];
     }
     if (entity === 'utenti') {
@@ -3780,7 +3865,7 @@
       const pwdField = attachPasswordStrengthMeter(
         createInputField(
           'password',
-          item ? 'Nuova Password (opzionale, min 10 car.)' : 'Password * (min 10 car., policy forte)',
+          item ? 'Nuova password (facoltativa, almeno 10 caratteri)' : 'Password * (almeno 10 caratteri)',
           'password',
           '',
           !item
@@ -3788,11 +3873,11 @@
         Boolean(item)
       );
       return [
-        createInputField('nome', 'Nome e Cognome *', 'text', v.nome),
-        createInputField('username', item ? 'Username * (usabile al login)' : 'Username * (usabile al login)', 'text', v.username || '', true),
-        createInputField('email', 'Email Aziendale *', 'email', v.email),
-        createInputField('ruolo', 'Ruolo RBAC * (Unico Admin nel sistema)', 'select', v.ruolo || 'dipendente', true, roleOptions),
-        createInputField('stato', 'Stato Account', 'select', v.stato || 'attivo', true, statusOptions),
+        createInputField('nome', 'Nome e cognome *', 'text', v.nome),
+        createInputField('username', 'Username * (usato per accedere)', 'text', v.username || '', true),
+        createInputField('email', 'Email aziendale *', 'email', v.email),
+        createInputField('ruolo', 'Ruolo RBAC * (un solo Admin)', 'select', v.ruolo || 'dipendente', true, roleOptions),
+        createInputField('stato', 'Stato account', 'select', v.stato || 'attivo', true, statusOptions),
         createInputField('must_change_password', 'Obbliga cambio password al prossimo login', 'select', (item && item.must_change_password) ? '1' : '0', false, [
           { value: '0', label: 'No' },
           { value: '1', label: 'Sì (al primo accesso)' },
@@ -3803,20 +3888,20 @@
       ];
     }
     const docFields = [
-      createInputField('titolo', 'Titolo Documento *', 'text', v.titolo),
+      createInputField('titolo', 'Titolo documento *', 'text', v.titolo),
       createInputField('categoria', 'Categoria', 'text', v.categoria || 'Generale', false),
-      createInputField('livello_accesso', 'Livello Accesso RBAC *', 'select', v.livello_accesso || 'dipendente', true, [
+      createInputField('livello_accesso', 'Livello di accesso RBAC *', 'select', v.livello_accesso || 'dipendente', true, [
         { value: 'dipendente', label: 'Dipendente' },
         { value: 'manager', label: 'Manager', disabled: !allowedLevels.includes('manager') },
         { value: 'admin', label: 'Admin', disabled: !allowedLevels.includes('admin') },
       ]),
-      createInputField('progetto_id', 'Progetto Associato', 'select', v.progetto_id ?? '', false, projOpts),
+      createInputField('progetto_id', 'Progetto associato', 'select', v.progetto_id ?? '', false, projOpts),
       createInputField('contenuto', 'Contenuto *', 'textarea', v.contenuto),
     ];
     if (state.ruolo === 'admin') {
-      docFields.splice(4, 0, createInputField('is_canary', 'Honeypot / Canary Document (solo Admin)', 'select', v.is_canary ? '1' : '0', false, [
+      docFields.splice(4, 0, createInputField('is_canary', 'Documento esca, rileva accessi abusivi (solo Admin)', 'select', v.is_canary ? '1' : '0', false, [
         { value: '0', label: 'No (documento standard)' },
-        { value: '1', label: 'Sì — Trappola Anti-Intrusione (forza livello Admin)' },
+        { value: '1', label: 'Sì, documento esca (forza il livello Admin)' },
       ]));
     }
     return docFields;
@@ -3824,9 +3909,9 @@
 
   function openResetPasswordModal(userItem) {
     state.crudContext = { entity: 'utenti', id: userItem.id, action: 'reset_password' };
-    dom.crudModalTitle.textContent = `Reset Password — ${userItem.nome}`;
+    dom.crudModalTitle.textContent = `Reimposta password: ${userItem.nome}`;
     const pwdField = attachPasswordStrengthMeter(
-      createInputField('password', 'Nuova Password Sicura * (min 10 car.)', 'password', '', true),
+      createInputField('password', 'Nuova password * (almeno 10 caratteri)', 'password', '', true),
       false
     );
     dom.crudFormFields.replaceChildren(pwdField);
@@ -3925,7 +4010,7 @@
         const createdUname = apiRes?.item?.username || payload.username || 'utente';
         showToast(`Utente @${createdUname} creato con successo e documento personale generato.`, 'success');
       } else {
-        showToast(isEdit ? 'Elemento aggiornato con successo.' : 'Nuovo elemento creato!', 'success');
+        showToast(isEdit ? 'Elemento aggiornato con successo.' : 'Nuovo elemento creato.', 'success');
       }
     } catch (err) {
       showToast(err.message || 'Errore durante il salvataggio.', 'error');
@@ -4654,7 +4739,7 @@
     }
     state.pendingUploadFile = file;
     dom.dropZoneText.textContent = `Pronto: ${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`;
-    dom.uploadStatusText.textContent = 'Usa "AI Suggerisci" o clicca "Carica" per indicizzare.';
+    dom.uploadStatusText.textContent = 'Usa "Suggerisci con AI" oppure premi "Carica".';
   }
 
   async function handleAiSuggestMetadata() {
@@ -4669,7 +4754,7 @@
     }
 
     dom.aiSuggestBtn.disabled = true;
-    dom.uploadStatusText.textContent = 'Analisi AI (con filtro DLP) in corso...';
+    dom.uploadStatusText.textContent = 'Analisi AI (con filtro DLP) in corso…';
 
     try {
       const fullText = await extractTextFromSelectedFile(file);
@@ -4712,7 +4797,7 @@
       dom.uploadStatusText.textContent = dlpInfo.masked_count > 0
         ? `Metadati suggeriti dall'AI (DLP: ${dlpInfo.masked_count} dati oscurati).`
         : 'Titolo, categoria e livello RBAC compilati dall\'AI!';
-      showToast('Metadati suggeriti automaticamente con AI!', 'success');
+      showToast('Metadati suggeriti automaticamente con AI.', 'success');
     } catch (err) {
       dom.uploadStatusText.textContent = err.message || 'Errore suggerimento AI.';
       showToast(err.message || 'Impossibile suggerire metadati.', 'error');
@@ -4769,7 +4854,7 @@
     const customCat = dom.uploadCategoryInput.value.trim();
 
     dom.triggerUploadBtn.disabled = true;
-    dom.uploadStatusText.textContent = 'Validazione magic bytes e indicizzazione...';
+    dom.uploadStatusText.textContent = 'Validazione magic bytes e indicizzazione…';
 
     try {
       const extractedText = await extractTextFromSelectedFile(file);
@@ -4801,9 +4886,9 @@
       dom.uploadTitleInput.value = '';
       dom.uploadCategoryInput.value = '';
       dom.dropZoneText.textContent = 'Trascina qui un file (max 5 MB)';
-      dom.uploadStatusText.textContent = `File "${file.name}" salvato e indicizzato per la Chat AI!`;
+      dom.uploadStatusText.textContent = `File "${file.name}" salvato e indicizzato per la Chat AI.`;
       await loadDashboardData();
-      showToast(`Documento "${file.name}" caricato con successo!`, 'success');
+      showToast(`Documento "${file.name}" caricato con successo.`, 'success');
     } catch (err) {
       dom.uploadStatusText.textContent = err.message || 'Upload fallito.';
       showToast(err.message || 'Errore durante upload.', 'error');
@@ -4896,7 +4981,7 @@
     const wmText = buildForensicWatermarkText();
     if (dom.docViewerForensicBar) {
       dom.docViewerForensicBar.hidden = !isRestricted;
-      dom.docViewerForensicBar.textContent = isRestricted ? `WATERMARK FORENSE ATTIVO: ${wmText}` : '';
+      dom.docViewerForensicBar.textContent = isRestricted ? `Filigrana di tracciamento: ${wmText}` : '';
     }
     if (dom.docViewerWatermark) {
       if (isRestricted) {
@@ -5042,7 +5127,7 @@
       upBtn.type = 'button';
       const downBtn = el('button', 'msg-tool-btn', 'Non utile');
       downBtn.type = 'button';
-      upBtn.addEventListener('click', () => { upBtn.classList.add('is-selected'); downBtn.classList.remove('is-selected'); showToast('Feedback registrato!', 'success'); });
+      upBtn.addEventListener('click', () => { upBtn.classList.add('is-selected'); downBtn.classList.remove('is-selected'); showToast('Feedback registrato.', 'success'); });
       downBtn.addEventListener('click', () => { downBtn.classList.add('is-selected'); upBtn.classList.remove('is-selected'); showToast('Feedback segnalato.', 'info'); });
 
       toolbar.append(copyBtn, pdfBtn, upBtn, downBtn);
@@ -5073,7 +5158,7 @@
     dom.chatMessages.replaceChildren();
     appendChatBubble({
       type: 'assistant',
-      text: 'Benvenuto in **VaultMind AI**! Protetto da **DLP Masking**, **Scudo Anti-Prompt Injection** e **RBAC**. Fai una domanda in **IT / EN / ES / DE**.',
+      text: 'Fai una domanda sui documenti che il tuo ruolo può leggere, in italiano, inglese, spagnolo o tedesco. I dati sensibili vengono oscurati e le richieste sospette bloccate.',
     });
     if (showNotification) showToast('Nuova chat iniziata.', 'info');
   }
@@ -5105,7 +5190,7 @@
     if (state.demoStore.system_flags?.ai_kill_switch && state.ruolo !== 'admin') {
       await pushDemoAudit(state.utente, state.ruolo, 'AI_KILL_SWITCH_BLOCCATO', 'ai_chat', 'Accesso Chat AI bloccato da AI Kill-Switch globale.', 'warning');
       pushDemoActivity(state.utente, state.ruolo, 'AI_CHAT', 'ai_chat', 'Richiesta AI bloccata da AI Kill-Switch', 'ai_kill_switch');
-      const err = new Error('Assistente AI temporaneamente disattivato dall\'Amministratore (AI Kill-Switch attivo).');
+      const err = new Error('Un amministratore ha disattivato temporaneamente l\'assistente.');
       err.status = 503;
       throw err;
     }
@@ -5312,21 +5397,21 @@
     const nodes = [];
 
     const actions = [
-      { label: 'Apri Assistente AI (Ctrl+J)', sub: 'Chat RAG con citazioni e scudo DLP', run: () => openAiDrawer() },
+      { label: 'Apri assistente (Ctrl+J)', sub: 'Risposte con le fonti dai documenti', run: () => openAiDrawer() },
       { label: 'Nuovo documento', sub: 'Apri modulo creazione documento', run: () => { switchView('documenti'); if (canUserMutate('documenti', 'POST')) openCrudModal('documenti', null); else showToast('Permessi insufficienti per creare documenti.', 'warning'); } },
-      { label: 'Il mio Profilo & Sicurezza 2FA', sub: 'Modifica profilo, password o 2FA TOTP', run: () => switchView('profile') },
-      { label: 'SIEM Threat Overview', sub: 'Metriche minacce ed export forense JSON', run: () => switchView('siem') },
-      { label: 'Registro Accessi (Login Log)', sub: 'Consulta accessi riusciti, falliti e blocchi', run: () => switchView('access') },
-      ...(state.ruolo === 'admin' ? [{ label: 'Control Room Attività Utenti', sub: 'Monitoraggio movimenti, filtri e toggle governance', run: () => switchView('activity') }] : []),
+      { label: 'Il mio profilo', sub: 'Modifica profilo, password o 2FA TOTP', run: () => switchView('profile') },
+      { label: 'Analisi minacce', sub: 'Metriche ed esportazione del report firmato', run: () => switchView('siem') },
+      { label: 'Registro accessi', sub: 'Consulta accessi riusciti, falliti e blocchi', run: () => switchView('access') },
+      ...(state.ruolo === 'admin' ? [{ label: 'Attività utenti', sub: 'Eventi per utente, filtri e controlli di emergenza', run: () => switchView('activity') }] : []),
       { label: 'Verifica integrità log (SHA-256)', sub: 'Controlla catena hash su audit_logs', run: () => { switchView('audit'); if (state.ruolo === 'admin') verifyAuditIntegrity(); else showToast('Verifica SHA-256 riservata all\'unico Admin.', 'warning'); } },
       { label: 'Cambia tema (Sistema / Chiaro / Scuro)', sub: `Attuale: ${state.themeMode} (${state.theme})`, run: () => toggleTheme() },
-      { label: 'Testa Connessione PDO', sub: 'Diagnostica database Plug & Play', run: () => { switchView('impostazioni'); if (state.ruolo === 'admin') runDbConnectionTest(); else showToast('Test diagnostica DB riservato all\'unico Admin.', 'warning'); } },
-      { label: 'Cambia Account / Ruolo RBAC', sub: `Attuale: ${ROLE_LABELS[state.ruolo]}`, run: () => openLoginModal() },
-      { label: 'Nuova Chat AI', sub: 'Azzera memoria conversazione', run: () => { resetChatConversation(); openAiDrawer(); } },
+      { label: 'Prova connessione database', sub: 'Diagnostica PDO', run: () => { switchView('impostazioni'); if (state.ruolo === 'admin') runDbConnectionTest(); else showToast('Test diagnostica DB riservato all\'unico Admin.', 'warning'); } },
+      { label: 'Cambia account o ruolo', sub: `Attuale: ${ROLE_LABELS[state.ruolo]}`, run: () => openLoginModal() },
+      { label: 'Nuova chat', sub: 'Azzera memoria conversazione', run: () => { resetChatConversation(); openAiDrawer(); } },
     ].filter((a) => !q || a.label.toLowerCase().includes(q) || a.sub.toLowerCase().includes(q));
 
     if (actions.length > 0) {
-      nodes.push(el('div', 'cmd-group-label', 'Azioni Rapide'));
+      nodes.push(el('div', 'cmd-group-label', 'Azioni rapide'));
       actions.forEach((act) => {
         const btn = el('button', 'cmd-item');
         btn.type = 'button';
@@ -5401,7 +5486,7 @@
           const blob = new Blob([text], { type: 'application/json;charset=utf-8;' });
           triggerFileDownload(blob, `vaultmind-siem-report-${new Date().toISOString().slice(0, 10)}.json`);
           trackActivity('EXPORT', 'siem', 'Export report SIEM firmato HMAC-SHA256 JSON');
-          showToast('Report SIEM forense firmato HMAC-SHA256 esportato!', 'success');
+          showToast('Report firmato HMAC-SHA256 esportato.', 'success');
           return;
         }
       } catch {
@@ -5427,7 +5512,7 @@
     const blob = new Blob([JSON.stringify(signed, null, 2)], { type: 'application/json;charset=utf-8;' });
     triggerFileDownload(blob, `vaultmind-siem-report-${new Date().toISOString().slice(0, 10)}.json`);
     trackActivity('EXPORT', 'siem', 'Export report SIEM forense JSON firmato');
-    showToast('Report SIEM forense firmato esportato!', 'success');
+    showToast('Report firmato esportato.', 'success');
   }
 
   function exportCsvForDataset(datasetName) {
@@ -5464,11 +5549,11 @@
     const csv = '\uFEFF' + [headers.map(esc).join(';'), ...rows.map((r) => r.map(esc).join(';'))].join('\r\n');
     triggerFileDownload(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), `vaultmind-${datasetName}-${new Date().toISOString().slice(0, 10)}.csv`);
     trackActivity('EXPORT', datasetName, `Export CSV dataset ${datasetName}`);
-    showToast(`Esportazione CSV (${datasetName}) completata!`, 'success');
+    showToast(`Esportazione CSV (${datasetName}) completata.`, 'success');
   }
 
   function exportPdfForDataset(datasetName) {
-    const title = `VaultMind AI — Report ${datasetName.toUpperCase()}`;
+    const title = `VaultMind AI: report ${datasetName}`;
     const lines = [`Generato da: ${state.utente ? state.utente.nome : 'Sessione'} (${ROLE_LABELS[state.ruolo]})`, `Data: ${new Date().toLocaleString('it-IT')}`, '------------------------------------------------------------------------', ''];
 
     if (datasetName === 'audit') {
@@ -5512,7 +5597,7 @@
       lines.push(`Fonti: ${entry.fonti.length > 0 ? entry.fonti.join(', ') : 'Nessuna'}`);
       lines.push('');
     });
-    exportLinesToPdf('VaultMind AI — Trascrizione Chat RAG', lines, 'vaultmind-chat-ai');
+    exportLinesToPdf('VaultMind AI: trascrizione chat', lines, 'vaultmind-chat-ai');
     trackActivity('EXPORT', 'ai_chat', 'Export trascrizione Chat AI PDF');
   }
 
@@ -5572,7 +5657,7 @@
         y += 15;
       });
       doc.save(filename);
-      showToast('Report PDF generato con watermark forense!', 'success');
+      showToast('Report PDF generato con filigrana.', 'success');
       return;
     }
 
@@ -5602,7 +5687,7 @@
     for (let i = 1; i < offsets.length; i++) pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
     pdf += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
     triggerFileDownload(new Blob([pdf], { type: 'application/pdf' }), filename);
-    showToast('Report PDF generato!', 'success');
+    showToast('Report PDF generato.', 'success');
   }
 
   /* ==================== NAVIGAZIONE, DRAWER AI & EVENTI ==================== */
@@ -5684,6 +5769,7 @@
       });
     });
 
+    if (dom.themeCycleBtn) dom.themeCycleBtn.addEventListener('click', toggleTheme);
     if (dom.brandHomeBtn) dom.brandHomeBtn.addEventListener('click', () => switchView('dashboard'));
     if (dom.mobileNavBtn) {
       dom.mobileNavBtn.addEventListener('click', (e) => {
@@ -5718,7 +5804,6 @@
       });
     }
     if (dom.heroExportPdfBtn) dom.heroExportPdfBtn.addEventListener('click', () => exportPdfForDataset('documenti'));
-    if (dom.heroOpenAiBtn) dom.heroOpenAiBtn.addEventListener('click', openAiDrawer);
     if (dom.openAiDrawerBtn) dom.openAiDrawerBtn.addEventListener('click', toggleAiDrawer);
     if (dom.aiEdgeTrigger) dom.aiEdgeTrigger.addEventListener('click', openAiDrawer);
     if (dom.closeAiDrawerBtn) dom.closeAiDrawerBtn.addEventListener('click', closeAiDrawer);
@@ -5953,7 +6038,7 @@
     dom.docViewerExportPdfBtn.addEventListener('click', () => {
       if (!state.activeDocViewer) return;
       const d = state.activeDocViewer;
-      exportLinesToPdf(`Documento — ${d.titolo}`, [`Livello RBAC: ${d.livello_accesso} | Categoria: ${d.categoria || 'Generale'}`, `Autore: ${d.autore || 'Team CODIX'}`, '------------------------------------------------------------------------', '', ...String(d.contenuto || '').split('\n')], 'vaultmind-documento');
+      exportLinesToPdf(`Documento: ${d.titolo}`, [`Livello RBAC: ${d.livello_accesso} | Categoria: ${d.categoria || 'Generale'}`, `Autore: ${d.autore || 'Team CODIX'}`, '------------------------------------------------------------------------', '', ...String(d.contenuto || '').split('\n')], 'vaultmind-documento');
       trackActivity('EXPORT', 'documenti', `Export PDF documento: ${d.titolo}`);
     });
 

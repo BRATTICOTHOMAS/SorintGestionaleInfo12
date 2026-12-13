@@ -3,11 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VaultMind AI — Enterprise Knowledge Vault &amp; Secure AI</title>
-  <meta name="description" content="VaultMind AI: Enterprise Knowledge Vault &amp; Secure AI powered by Team CODIX con Control Room Attività, LLM Security RAG, 2FA TOTP e RBAC.">
+  <title>VaultMind AI</title>
+  <meta name="description" content="Archivio documentale aziendale con accessi per ruolo, verifica in due passaggi e assistente sui documenti.">
+  <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d1015" media="(prefers-color-scheme: dark)">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -16,7 +18,7 @@
     <div class="login-screen-topbar">
       <div id="loginEnvBadge" class="env-pill env-pill--live">
         <span class="status-dot" aria-hidden="true"></span>
-        <span id="loginEnvText">Verifica connessione...</span>
+        <span id="loginEnvText">Verifica connessione…</span>
       </div>
       <div class="theme-segmented" role="group" aria-label="Tema interfaccia">
         <button type="button" class="theme-seg-btn" data-theme-option="system" title="Sincronizza con il tema del sistema operativo">Sistema</button>
@@ -29,14 +31,7 @@
       <div class="login-gate-brand">
         <div class="brand-logo" aria-hidden="true">
           <svg viewBox="0 0 44 44" width="44" height="44" fill="none">
-            <defs>
-              <linearGradient id="vaultGateGrad" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#1d4ed8"/>
-                <stop offset="55%" stop-color="#2563eb"/>
-                <stop offset="100%" stop-color="#0ea5e9"/>
-              </linearGradient>
-            </defs>
-            <rect x="2" y="2" width="40" height="40" rx="12" fill="url(#vaultGateGrad)"/>
+            <rect x="2" y="2" width="40" height="40" rx="12" fill="#2563eb"/>
             <rect x="7" y="7" width="30" height="30" rx="8" stroke="rgba(255,255,255,0.45)" stroke-width="1.4"/>
             <circle cx="22" cy="22" r="8.5" stroke="#ffffff" stroke-width="1.8"/>
             <line x1="22" y1="9.5" x2="22" y2="15" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
@@ -48,30 +43,30 @@
         </div>
         <div>
           <h1>VaultMind AI</h1>
-          <p>Enterprise Knowledge Vault &amp; Secure AI · Powered by Team CODIX</p>
+          <p>Archivio documentale, Team CODIX</p>
         </div>
       </div>
 
       <form id="loginGateForm" class="login-gate-form" novalidate>
         <div class="form-field">
           <label for="loginGateEmail">Username o Email</label>
-          <input type="text" id="loginGateEmail" required placeholder="Inserisci username o email" autocomplete="username">
+          <input type="text" id="loginGateEmail" name="username" spellcheck="false" required placeholder="Inserisci username o email" autocomplete="username">
         </div>
         <div class="form-field">
           <label for="loginGatePassword">Password</label>
-          <input type="password" id="loginGatePassword" required placeholder="Inserisci la tua password" autocomplete="current-password">
+          <input type="password" id="loginGatePassword" name="password" required placeholder="Inserisci la tua password" autocomplete="current-password">
         </div>
         <div id="loginGateError" class="form-error" hidden></div>
         <button type="submit" id="loginGateSubmitBtn" class="btn btn-primary login-gate-submit">
-          Accedi in Sicurezza
+          Accedi
         </button>
       </form>
 
       <!-- STEP 2FA TOTP (attivo solo se abilitato dal profilo utente) -->
       <form id="login2faForm" class="login-gate-form" hidden novalidate>
         <div class="twofa-banner">
-          <strong>Verifica 2FA Richiesta</strong>
-          <span>Inserisci il codice OTP a 6 cifre generato dalla tua app Authenticator.</span>
+          <strong>Verifica in due passaggi</strong>
+          <span>Inserisci il codice OTP a 6 cifre generato dalla tua app di autenticazione.</span>
         </div>
         <div class="form-field">
           <label for="login2faCode">Codice OTP (6 cifre)</label>
@@ -84,7 +79,7 @@
           </button>
         </div>
         <button type="submit" id="login2faSubmitBtn" class="btn btn-primary login-gate-submit">
-          Verifica Codice e Accedi
+          Verifica e accedi
         </button>
       </form>
     </div>
@@ -92,6 +87,7 @@
 
   <!-- SHELL APPLICAZIONE PRINCIPALE: TOP NAV + WORKSPACE FULL-WIDTH -->
   <div class="app-shell" id="appLayout" hidden>
+    <a class="skip-link" href="#centerContent">Vai al contenuto</a>
     <!-- FLOATING TOP NAVIGATION BAR -->
     <header class="top-nav" id="topNav">
       <div class="top-nav-inner">
@@ -107,14 +103,7 @@
           <button type="button" id="brandHomeBtn" class="brand-pill" aria-label="Torna alla Panoramica">
             <span class="brand-logo brand-logo--sm" aria-hidden="true">
               <svg viewBox="0 0 34 34" width="34" height="34" fill="none">
-                <defs>
-                  <linearGradient id="vaultLogoGrad" x1="0" y1="0" x2="34" y2="34" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#1d4ed8"/>
-                    <stop offset="60%" stop-color="#2563eb"/>
-                    <stop offset="100%" stop-color="#0ea5e9"/>
-                  </linearGradient>
-                </defs>
-                <rect x="1.5" y="1.5" width="31" height="31" rx="9" fill="url(#vaultLogoGrad)"/>
+                <rect x="1.5" y="1.5" width="31" height="31" rx="9" fill="#2563eb"/>
                 <circle cx="17" cy="17" r="6.8" stroke="#ffffff" stroke-width="1.6"/>
                 <line x1="17" y1="7" x2="17" y2="11.5" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
                 <line x1="17" y1="22.5" x2="17" y2="27" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
@@ -124,8 +113,8 @@
               </svg>
             </span>
             <span class="brand-meta">
-              <strong class="brand-name">VaultMind AI</strong>
-              <span class="brand-team">Enterprise Knowledge Vault &amp; Secure AI</span>
+              <strong class="brand-name" translate="no">VaultMind AI</strong>
+              <span class="brand-team">Archivio documentale</span>
             </span>
           </button>
         </div>
@@ -178,15 +167,21 @@
               <circle cx="11" cy="11" r="8"/>
               <line x1="21" y1="21" x2="16.65" y2="16.65"/>
             </svg>
-            <span class="command-placeholder">Cerca...</span>
+            <span class="command-placeholder">Cerca…</span>
             <kbd class="shortcut-kbd" aria-hidden="true">Ctrl+K</kbd>
           </button>
 
-          <div class="theme-segmented theme-segmented--nav" role="group" aria-label="Selettore tema">
-            <button type="button" class="theme-seg-btn" data-theme-option="system" title="Tema Sistema OS">Sistema</button>
-            <button type="button" class="theme-seg-btn" data-theme-option="light" title="Tema Chiaro">Chiaro</button>
-            <button type="button" class="theme-seg-btn" data-theme-option="dark" title="Tema Scuro">Scuro</button>
-          </div>
+          <button type="button" id="themeCycleBtn" class="icon-pill-btn theme-cycle-btn" data-mode="system" title="Tema: Sistema" aria-label="Cambia tema">
+            <svg class="theme-icon theme-icon--system" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>
+            </svg>
+            <svg class="theme-icon theme-icon--light" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+            </svg>
+            <svg class="theme-icon theme-icon--dark" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+            </svg>
+          </button>
 
           <div id="envStatusPill" class="env-pill env-pill--live" aria-live="polite">
             <span class="status-dot" aria-hidden="true"></span>
@@ -203,7 +198,7 @@
             </button>
             <div id="notifDropdown" class="notif-dropdown" hidden>
               <div class="notif-dropdown-header">
-                <strong>Centro Notifiche Real-Time</strong>
+                <strong>Notifiche</strong>
                 <div class="notif-head-actions">
                   <button type="button" id="notifMarkAllReadBtn" class="text-link">Segna tutte come lette</button>
                   <button type="button" id="notifViewAllBtn" class="text-link">Apri log</button>
@@ -213,11 +208,12 @@
             </div>
           </div>
 
-          <button type="button" id="openAiDrawerBtn" class="btn-ai-cta" title="Apri Assistente AI (Ctrl+J)">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
-              <path d="M12 2l2.2 5.6L20 10l-5.8 2.4L12 18l-2.2-5.6L4 10l5.8-2.4L12 2z"/>
+          <button type="button" id="openAiDrawerBtn" class="btn-ai-cta" title="Assistente (Ctrl+J)" aria-label="Apri l'assistente (Ctrl+J)">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2"/>
+              <line x1="15" y1="4" x2="15" y2="20"/>
             </svg>
-            <span>Assistente AI</span>
+            <span>Assistente</span>
             <span id="topbarAiQuotaBadge" class="ai-quota-pill">15/15</span>
           </button>
 
@@ -238,13 +234,13 @@
               </div>
               <div class="profile-dropdown-actions">
                 <button type="button" id="openProfileViewBtn" class="dropdown-item-btn">
-                  Il mio Profilo &amp; Account
+                  Il mio profilo
                 </button>
                 <button type="button" id="openAccountModalBtn" class="dropdown-item-btn">
-                  Cambia Account
+                  Cambia account
                 </button>
                 <button type="button" id="logoutBtn" class="dropdown-item-btn dropdown-item-btn--danger">
-                  Logout Sessione
+                  Esci
                 </button>
               </div>
             </div>
@@ -262,22 +258,22 @@
         </div>
 
         <div id="secSubnav" class="sub-nav-pills" hidden aria-label="Sezioni sicurezza e accessi">
-          <button type="button" class="sub-pill" data-view="activity" id="navActivityBtn" hidden>Control Room Attività (Admin)</button>
-          <button type="button" class="sub-pill" data-view="siem">SIEM Overview</button>
-          <button type="button" class="sub-pill" data-view="audit">Log Sicurezza</button>
-          <button type="button" class="sub-pill" data-view="access">Registro Accessi</button>
-          <button type="button" class="sub-pill" data-view="sessions" id="navSessionsBtn" hidden>Sessioni Attive (Admin)</button>
-          <button type="button" class="sub-pill" data-view="utenti" id="navUtentiBtn" hidden>Utenti (Admin)</button>
+          <button type="button" class="sub-pill" data-view="activity" id="navActivityBtn" hidden>Attività utenti</button>
+          <button type="button" class="sub-pill" data-view="siem">Minacce</button>
+          <button type="button" class="sub-pill" data-view="audit">Log di sicurezza</button>
+          <button type="button" class="sub-pill" data-view="access">Registro accessi</button>
+          <button type="button" class="sub-pill" data-view="sessions" id="navSessionsBtn" hidden>Sessioni attive</button>
+          <button type="button" class="sub-pill" data-view="utenti" id="navUtentiBtn" hidden>Utenti</button>
         </div>
       </div>
     </header>
 
     <!-- CONTENUTO PRINCIPALE FULL-WIDTH -->
-    <main class="workspace-main" id="centerContent">
+    <main class="workspace-main" id="centerContent" tabindex="-1">
       <div id="defaultPwdBanner" class="integrity-banner integrity-banner--warn" hidden>
         <div class="banner-inline-row">
-          <span><strong>Avviso Sicurezza Primo Accesso:</strong> stai utilizzando una password temporanea/predefinita. Aggiorna subito la tua password personale e configura la 2FA TOTP.</span>
-          <button type="button" id="goToProfilePwdBtn" class="btn btn-primary btn-sm">Il mio Profilo</button>
+          <span><strong>Password temporanea.</strong> Cambiala e attiva la verifica in due passaggi.</span>
+          <button type="button" id="goToProfilePwdBtn" class="btn btn-primary btn-sm">Apri profilo</button>
         </div>
       </div>
 
@@ -289,40 +285,37 @@
         <div class="hero-strip">
           <div class="hero-strip-left">
             <div class="hero-title-row">
-              <h1 id="welcomeHeading">Benvenuto!</h1>
+              <h1 id="welcomeHeading">Panoramica</h1>
               <span id="heroRoleChip" class="role-chip role-chip--dipendente">Dipendente</span>
-              <span id="heroPosturePill" class="posture-badge posture-badge--ok">100% Protetto · SHA-256 OK</span>
             </div>
-            <p class="hero-subtitle">VaultMind AI · Enterprise Knowledge Vault &amp; Secure AI — Controllo accessi granulare, DLP e monitoraggio SecOps.</p>
           </div>
           <div class="hero-actions">
-            <button type="button" id="heroNewDocBtn" class="btn btn-primary btn-sm">+ Nuovo Documento</button>
-            <button type="button" id="heroExportPdfBtn" class="btn btn-outline btn-sm">Esporta Report</button>
-            <button type="button" id="heroOpenAiBtn" class="btn btn-outline btn-sm">Apri Assistente AI</button>
+            <button type="button" id="heroNewDocBtn" class="btn btn-primary btn-sm">+ Nuovo documento</button>
+            <button type="button" id="heroExportPdfBtn" class="btn btn-outline btn-sm">Esporta report</button>
           </div>
         </div>
 
         <!-- 4 KPI MINIMALISTE (BORDO SOTTILE + ACCENT LINE) -->
         <section class="kpi-grid-bento" aria-label="Indicatori chiave">
-          <article class="kpi-minimal kpi-minimal--blue" data-jump-view="sedi" tabindex="0" role="button">
+          <article class="kpi-minimal" data-jump-view="sedi" tabindex="0" role="button">
             <div class="kpi-minimal-head">
-              <span class="kpi-label">Sedi Operative</span>
-              <span class="kpi-icon-soft kpi-icon-soft--blue" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <span class="kpi-label">Sedi operative</span>
+              <span class="kpi-icon-soft" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
                   <path d="M3 21h18M5 21V7l7-4 7 4v14"/>
                 </svg>
               </span>
             </div>
             <div class="kpi-minimal-body">
               <strong class="kpi-value" id="kpiSedi">0</strong>
-              <span class="kpi-trend" id="quickCountSedi">Hub EMEA</span>
+              <span class="kpi-trend" id="quickCountSedi">Regione EMEA</span>
             </div>
           </article>
 
-          <article class="kpi-minimal kpi-minimal--indigo" data-jump-view="team" tabindex="0" role="button">
+          <article class="kpi-minimal" data-jump-view="team" tabindex="0" role="button">
             <div class="kpi-minimal-head">
-              <span class="kpi-label">Team Attivi</span>
-              <span class="kpi-icon-soft kpi-icon-soft--indigo" aria-hidden="true">
+              <span class="kpi-label">Team attivi</span>
+              <span class="kpi-icon-soft" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
                   <circle cx="9" cy="7" r="4"/>
@@ -331,14 +324,14 @@
             </div>
             <div class="kpi-minimal-body">
               <strong class="kpi-value" id="kpiTeam">0</strong>
-              <span class="kpi-trend" id="quickCountTeam">Unità ingegneria</span>
+              <span class="kpi-trend" id="quickCountTeam">Operativi</span>
             </div>
           </article>
 
-          <article class="kpi-minimal kpi-minimal--emerald" data-jump-view="progetti" tabindex="0" role="button">
+          <article class="kpi-minimal" data-jump-view="progetti" tabindex="0" role="button">
             <div class="kpi-minimal-head">
-              <span class="kpi-label">Progetti Attivi</span>
-              <span class="kpi-icon-soft kpi-icon-soft--emerald" aria-hidden="true">
+              <span class="kpi-label">Progetti attivi</span>
+              <span class="kpi-icon-soft" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
                 </svg>
@@ -346,14 +339,14 @@
             </div>
             <div class="kpi-minimal-body">
               <strong class="kpi-value" id="kpiProgetti">0</strong>
-              <span class="kpi-trend" id="kpiProgettiFoot">Portfolio attivo</span>
+              <span class="kpi-trend" id="kpiProgettiFoot">Portafoglio</span>
             </div>
           </article>
 
-          <article class="kpi-minimal kpi-minimal--amber" data-jump-view="partner" tabindex="0" role="button">
+          <article class="kpi-minimal" data-jump-view="partner" tabindex="0" role="button">
             <div class="kpi-minimal-head">
-              <span class="kpi-label">Partner Strategici</span>
-              <span class="kpi-icon-soft kpi-icon-soft--amber" aria-hidden="true">
+              <span class="kpi-label">Partner strategici</span>
+              <span class="kpi-icon-soft" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
                   <circle cx="9" cy="7" r="4"/>
                   <polyline points="16 11 18 13 22 9"/>
@@ -362,7 +355,7 @@
             </div>
             <div class="kpi-minimal-body">
               <strong class="kpi-value" id="kpiPartner">0</strong>
-              <span class="kpi-trend" id="quickCountPartner">Alleanze attive</span>
+              <span class="kpi-trend" id="quickCountPartner">Collaborazioni in corso</span>
             </div>
           </article>
         </section>
@@ -374,8 +367,8 @@
             <article class="surface-card bento-analytics-card">
               <div class="card-header">
                 <div>
-                  <h2>Analisi Progetti &amp; Copertura RBAC</h2>
-                  <p class="card-subtitle">Andamento iniziative aziendali e distribuzione documenti accessibili</p>
+                  <h2>Progetti e documenti</h2>
+                  <p class="card-subtitle">Andamento dei progetti e documenti per livello di accesso</p>
                 </div>
                 <div class="period-filter">
                   <label for="periodSelect" class="sr-only">Periodo grafico</label>
@@ -388,15 +381,15 @@
               </div>
               <div class="charts-dual-grid">
                 <div class="chart-box">
-                  <div class="chart-box-title">Trend Progetti (Attivi vs Completati)</div>
+                  <div class="chart-box-title">Progetti attivi e completati (storico dimostrativo)</div>
                   <div class="chart-canvas-wrap">
-                    <canvas id="projectsChartCanvas" aria-label="Grafico andamento progetti"></canvas>
+                    <canvas id="projectsChartCanvas" role="img" aria-label="Grafico andamento progetti, storico dimostrativo"></canvas>
                   </div>
                 </div>
                 <div class="chart-box">
                   <div class="chart-box-title">Documenti per Livello RBAC</div>
                   <div class="chart-canvas-wrap chart-canvas-wrap--doughnut">
-                    <canvas id="rbacDocsChartCanvas" aria-label="Grafico distribuzione documenti per ruolo"></canvas>
+                    <canvas id="rbacDocsChartCanvas" role="img" aria-label="Grafico distribuzione documenti per ruolo"></canvas>
                   </div>
                 </div>
               </div>
@@ -405,12 +398,12 @@
             <article class="surface-card bento-docs-card">
               <div class="card-header">
                 <div>
-                  <h2>Ultimi Documenti Accessibili</h2>
-                  <p class="card-subtitle" id="recentDocsSubtitle">Filtrati per ruolo attivo</p>
+                  <h2>Documenti recenti</h2>
+                  <p class="card-subtitle" id="recentDocsSubtitle">Visibili al tuo ruolo</p>
                 </div>
                 <div class="docs-quick-controls">
-                  <input type="search" id="bentoDocSearch" class="input-compact" placeholder="Filtra documenti..." aria-label="Filtra documenti recenti">
-                  <button type="button" id="viewAllDocsBtn" class="text-link">Archivio completo &rarr;</button>
+                  <input type="search" id="bentoDocSearch" class="input-compact" placeholder="Filtra documenti…" aria-label="Filtra documenti recenti">
+                  <button type="button" id="viewAllDocsBtn" class="text-link">Tutti i documenti</button>
                 </div>
               </div>
               <div id="recentDocsList" class="recent-docs-list"></div>
@@ -419,37 +412,37 @@
 
           <!-- BLOCCO DESTRO OPERATIVO -->
           <div class="bento-col-side">
-            <!-- RADAR SICUREZZA (MINI-SIEM) -->
+            <!-- MONITORAGGIO SICUREZZA -->
             <article class="surface-card bento-radar-card">
               <div class="card-header">
                 <div>
-                  <h2>Radar Sicurezza (Mini-SIEM)</h2>
-                  <p class="card-subtitle">Telemetria difese applicative e LLM Security</p>
+                  <h2>Monitoraggio Sicurezza</h2>
+                  <p class="card-subtitle">Eventi applicativi e controllo accessi</p>
                 </div>
-                <button type="button" id="securityViewAllBtn" class="text-link">SIEM &rarr;</button>
+                <button type="button" id="securityViewAllBtn" class="text-link">Dettagli</button>
               </div>
 
               <div class="radar-metrics-grid">
                 <div class="radar-stat">
-                  <span class="radar-stat-label">Injection Bloccate</span>
+                  <span class="radar-stat-label">Injection bloccate</span>
                   <strong id="radarInjections" class="radar-stat-val">0</strong>
                 </div>
                 <div class="radar-stat">
-                  <span class="radar-stat-label">Redazioni DLP</span>
+                  <span class="radar-stat-label">Dati oscurati (DLP)</span>
                   <strong id="radarDlp" class="radar-stat-val">0</strong>
                 </div>
                 <div class="radar-stat">
-                  <span class="radar-stat-label">Login Falliti / Blocchi</span>
+                  <span class="radar-stat-label">Accessi falliti e blocchi</span>
                   <strong id="radarFailedLogins" class="radar-stat-val">0</strong>
                 </div>
                 <div class="radar-stat">
-                  <span class="radar-stat-label">File Bloccati / SHA-256</span>
-                  <strong id="radarHashStatus" class="radar-stat-val radar-stat-val--ok">Integra</strong>
+                  <span class="radar-stat-label">Catena di audit</span>
+                  <strong id="radarHashStatus" class="radar-stat-val radar-stat-val--ok">Integrità: verificata</strong>
                 </div>
               </div>
 
               <div class="radar-feed-head">
-                <span>Ultimi eventi critici/audit</span>
+                <span>Ultimi eventi</span>
                 <span id="radarUploadCount" class="widget-pill">0 upload bloccati</span>
               </div>
               <div id="securityFeedList" class="security-feed-list"></div>
@@ -459,10 +452,10 @@
             <article class="surface-card bento-upload-card">
               <div class="widget-head">
                 <div>
-                  <h3>Caricamento Documenti &amp; Export</h3>
-                  <span class="card-subtitle">Indicizzazione RAG + Anti-Malware Scan</span>
+                  <h3>Carica documenti</h3>
+                  <span class="card-subtitle">Scansione antimalware e indicizzazione</span>
                 </div>
-                <span class="widget-pill">PDF · TXT · CSV</span>
+                <span class="widget-pill">PDF, TXT, CSV</span>
               </div>
 
               <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Trascina un file PDF, TXT o CSV oppure clicca per caricare">
@@ -499,7 +492,7 @@
                   <div class="rate-compact-row">
                     <span>Quota AI oraria</span>
                     <strong id="rateWidgetRemaining">15 / 15</strong>
-                    <span class="widget-pill" id="rateResetPill">Reset: 60 min</span>
+                    <span class="widget-pill" id="rateResetPill">Reset tra 60 min</span>
                   </div>
                   <div class="rate-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="15" aria-valuenow="15" id="rateProgressTrack">
                     <div class="rate-progress-bar rate-progress-bar--ok" id="rateProgressBar"></div>
@@ -528,7 +521,7 @@
             <p id="entityViewSubtitle" class="view-subtitle"></p>
           </div>
           <div class="view-actions">
-            <input type="search" id="entitySearchInput" class="input-compact" placeholder="Filtra tabella..." aria-label="Filtra elementi vista corrente">
+            <input type="search" id="entitySearchInput" class="input-compact" placeholder="Filtra tabella…" aria-label="Filtra elementi vista corrente">
             <div id="docLevelFilterWrap" class="doc-filters" hidden>
               <label for="docLevelFilter" class="sr-only">Filtra per livello RBAC</label>
               <select id="docLevelFilter" class="select-compact">
@@ -553,14 +546,14 @@
       <section id="view-siem" class="view-section" hidden>
         <div class="view-header">
           <div>
-            <h1>SIEM Threat Overview</h1>
-            <p class="view-subtitle">Analisi minacce rilevate, telemetria LLM Security ed export forense pronto per SIEM aziendale.</p>
+            <h1>Analisi minacce</h1>
+            <p class="view-subtitle">Eventi rilevati ed esportazione del report firmato per il SIEM aziendale.</p>
           </div>
           <div class="view-actions">
-            <button type="button" id="runSelfTestBtn" class="btn btn-primary btn-sm">Esegui Penetration Self-Test</button>
-            <button type="button" id="verifySiemSigBtn" class="btn btn-outline btn-sm">Verifica Firma Report</button>
+            <button type="button" id="runSelfTestBtn" class="btn btn-primary btn-sm">Esegui test di sicurezza</button>
+            <button type="button" id="verifySiemSigBtn" class="btn btn-outline btn-sm">Verifica firma</button>
             <input type="file" id="verifySiemFileInput" accept=".json,application/json" hidden>
-            <button type="button" id="siemExportJsonBtn" class="btn btn-outline btn-sm">Esporta Report Firmato (JSON)</button>
+            <button type="button" id="siemExportJsonBtn" class="btn btn-outline btn-sm">Esporta JSON firmato</button>
             <button type="button" id="siemExportCsvBtn" class="btn btn-outline btn-sm">Esporta CSV</button>
             <button type="button" id="siemExportPdfBtn" class="btn btn-outline btn-sm">Esporta PDF</button>
           </div>
@@ -573,8 +566,8 @@
         <div id="selfTestCard" class="surface-card table-card" hidden>
           <div class="card-header">
             <div>
-              <h2>Penetration Self-Test Live (8 Controlli Reali)</h2>
-              <p id="selfTestSubtitle" class="card-subtitle">Suite automatica lato server: AES-256-GCM, Argon2id, DLP, LLM Firewall, CSV e SHA-256.</p>
+              <h2>Test di sicurezza (8 controlli)</h2>
+              <p id="selfTestSubtitle" class="card-subtitle">Controlli eseguiti dal server: AES-256-GCM, Argon2id, DLP, filtro dei prompt, CSV e SHA-256.</p>
             </div>
           </div>
           <div id="selfTestResultsPanel" class="self-test-panel"></div>
@@ -583,13 +576,13 @@
         <div id="ipBlocklistCard" class="surface-card table-card" hidden>
           <div class="card-header">
             <div>
-              <h2>Zero-Trust IP Blocklist (Solo Admin)</h2>
-              <p id="ipBlocklistSubtitle" class="card-subtitle">Blocco immediato di IP sospetti con protezione anti auto-ban sul tuo IP corrente.</p>
+              <h2>IP bloccati</h2>
+              <p id="ipBlocklistSubtitle" class="card-subtitle">Blocco immediato degli indirizzi sospetti. Il tuo IP corrente è escluso.</p>
             </div>
           </div>
           <form id="blockIpForm" class="ip-block-form">
             <input type="text" id="blockIpInput" class="input-compact" placeholder="IPv4 / IPv6 (es. 203.0.113.42)" required>
-            <input type="text" id="blockIpReasonInput" class="input-compact ip-reason-input" placeholder="Motivazione blocco (es. Scan o Brute-Force)">
+            <input type="text" id="blockIpReasonInput" class="input-compact ip-reason-input" placeholder="Motivo del blocco (es. scansione o brute force)">
             <button type="submit" id="blockIpSubmitBtn" class="btn btn-danger-ghost btn-sm">Blocca IP</button>
           </form>
           <div id="blockedIpsTableContainer" class="table-responsive"></div>
@@ -598,8 +591,8 @@
         <div class="surface-card table-card">
           <div class="card-header">
             <div>
-              <h2>Eventi di Sicurezza Rilevanti</h2>
-              <p class="card-subtitle">Injection, redazioni DLP, upload bloccati, errori autenticazione e blocchi RBAC</p>
+              <h2>Eventi di sicurezza</h2>
+              <p class="card-subtitle">Injection, redazioni DLP, upload bloccati, errori di accesso e blocchi RBAC</p>
             </div>
           </div>
           <div id="siemEventsTableContainer" class="table-responsive"></div>
@@ -610,18 +603,18 @@
       <section id="view-audit" class="view-section" hidden>
         <div class="view-header">
           <div>
-            <h1>Log Sicurezza &amp; Audit Trail</h1>
-            <p class="view-subtitle">Catena SHA-256 anti-manomissione su login, CRUD, upload, DLP, Prompt Injection e blocchi RBAC.</p>
+            <h1>Log di sicurezza</h1>
+            <p class="view-subtitle">Registro concatenato SHA-256 di accessi, modifiche, upload, redazioni e blocchi.</p>
           </div>
           <div class="view-actions">
             <select id="auditSeverityFilter" class="select-compact" aria-label="Filtra gravità eventi">
-              <option value="all">Gravità: Tutti</option>
+              <option value="all">Gravità: tutte</option>
               <option value="info">Info</option>
-              <option value="warning">Warning</option>
-              <option value="critical">Critical</option>
+              <option value="warning">Avviso</option>
+              <option value="critical">Critico</option>
             </select>
             <button type="button" id="verifyHashChainBtn" class="btn btn-primary btn-sm">
-              Verifica Integrità Log (SHA-256)
+              Verifica integrità
             </button>
             <button type="button" id="auditExportCsvBtn" class="btn btn-outline btn-sm">Esporta CSV</button>
             <button type="button" id="auditExportPdfBtn" class="btn btn-outline btn-sm">Esporta PDF</button>
@@ -639,13 +632,13 @@
       <section id="view-access" class="view-section" hidden>
         <div class="view-header">
           <div>
-            <h1>Registro Attività di Accesso</h1>
-            <p id="accessViewSubtitle" class="view-subtitle">Storico accessi riusciti, password errate, blocchi brute-force e logout.</p>
+            <h1>Registro accessi</h1>
+            <p id="accessViewSubtitle" class="view-subtitle">Accessi riusciti, password errate, blocchi e disconnessioni.</p>
           </div>
           <div class="view-actions">
-            <input type="search" id="accessSearchInput" class="input-compact" placeholder="Cerca email, utente, IP..." aria-label="Cerca nel registro accessi">
+            <input type="search" id="accessSearchInput" class="input-compact" placeholder="Cerca email, utente, IP…" aria-label="Cerca nel registro accessi">
             <select id="accessOutcomeFilter" class="select-compact" aria-label="Filtra esito accesso">
-              <option value="all">Esito: Tutti</option>
+              <option value="all">Esito: tutti</option>
               <option value="successo">Successo</option>
               <option value="password_errata">Password errata</option>
               <option value="bloccato">Bloccato</option>
@@ -668,11 +661,11 @@
       <section id="view-sessions" class="view-section" hidden>
         <div class="view-header">
           <div>
-            <h1>Gestione Sessioni Attive</h1>
-            <p class="view-subtitle">Monitoraggio e revoca immediata delle sessioni autenticate (Admin).</p>
+            <h1>Sessioni attive</h1>
+            <p class="view-subtitle">Controlla le sessioni aperte e revocale quando serve.</p>
           </div>
           <div class="view-actions">
-            <button type="button" id="refreshSessionsBtn" class="btn btn-outline btn-sm">Aggiorna Sessioni</button>
+            <button type="button" id="refreshSessionsBtn" class="btn btn-outline btn-sm">Aggiorna</button>
           </div>
         </div>
 
@@ -685,12 +678,12 @@
       <section id="view-impostazioni" class="view-section" hidden>
         <div class="view-header">
           <div>
-            <h1>Sistema, Sicurezza &amp; Connettore DB</h1>
-            <p class="view-subtitle">Security Posture attiva, diagnostica PDO Plug &amp; Play e policy RBAC.</p>
+            <h1>Sistema</h1>
+            <p class="view-subtitle">Controlli di sicurezza, connessione al database e ruoli.</p>
           </div>
           <div class="view-actions">
             <button type="button" id="testDbBtn" class="btn btn-primary btn-sm">
-              Testa Connessione PDO
+              Prova connessione database
             </button>
           </div>
         </div>
@@ -703,12 +696,12 @@
       <section id="view-activity" class="view-section" hidden>
         <div class="view-header">
           <div>
-            <h1>Control Room Attività Utenti</h1>
-            <p class="view-subtitle">Monitoraggio live di navigazione, ricerche, letture documenti, query AI, export e tentativi non autorizzati.</p>
+            <h1>Attività utenti</h1>
+            <p class="view-subtitle">Navigazione, ricerche, documenti letti, domande all'assistente, esportazioni e accessi negati.</p>
           </div>
           <div class="view-actions">
-            <button type="button" id="ctrlAiKillSwitchBtn" class="btn btn-outline btn-sm">AI Kill-Switch: OFF</button>
-            <button type="button" id="ctrlMaintenanceBtn" class="btn btn-outline btn-sm">Manutenzione: OFF</button>
+            <button type="button" id="ctrlAiKillSwitchBtn" class="btn btn-outline btn-sm">Blocco AI: disattivo</button>
+            <button type="button" id="ctrlMaintenanceBtn" class="btn btn-outline btn-sm">Manutenzione: disattiva</button>
             <button type="button" id="activityRefreshBtn" class="btn btn-outline btn-sm">Aggiorna</button>
             <button type="button" id="activityExportCsvBtn" class="btn btn-outline btn-sm">Esporta CSV</button>
             <button type="button" id="activityExportJsonBtn" class="btn btn-outline btn-sm">Esporta JSON</button>
@@ -724,7 +717,7 @@
               <option value="all">Tutti gli utenti</option>
             </select>
             <select id="activityTypeFilter" class="select-compact" aria-label="Filtra per tipo evento">
-              <option value="all">Tipo: Tutti</option>
+              <option value="all">Tipo: tutti</option>
               <option value="NAVIGATION">Navigazione</option>
               <option value="SEARCH">Ricerche</option>
               <option value="DOCUMENT_VIEW">Lettura Documenti</option>
@@ -741,7 +734,7 @@
               <option value="UNAUTHORIZED">Accessi Negati</option>
             </select>
             <select id="activitySectionFilter" class="select-compact" aria-label="Filtra per sezione">
-              <option value="all">Sezione: Tutte</option>
+              <option value="all">Sezione: tutte</option>
               <option value="dashboard">Panoramica</option>
               <option value="documenti">Documenti</option>
               <option value="progetti">Progetti</option>
@@ -760,7 +753,7 @@
               <option value="7d">Ultimi 7 giorni</option>
               <option value="30d">Ultimi 30 giorni</option>
             </select>
-            <input type="search" id="activitySearchInput" class="input-compact" placeholder="Cerca azione o risorsa..." aria-label="Cerca nei movimenti">
+            <input type="search" id="activitySearchInput" class="input-compact" placeholder="Cerca azione o risorsa…" aria-label="Cerca nei movimenti">
           </div>
           <div id="activityTimelineContainer" class="table-responsive"></div>
         </div>
@@ -770,14 +763,14 @@
       <section id="view-profile" class="view-section" hidden>
         <div class="view-header">
           <div>
-            <h1>Il mio Profilo &amp; Account</h1>
-            <p class="view-subtitle">Gestisci dati anagrafici, credenziali personali e autenticazione a 2 fattori (2FA TOTP).</p>
+            <h1>Il mio profilo</h1>
+            <p class="view-subtitle">Dati personali, password e verifica in due passaggi.</p>
           </div>
         </div>
 
         <div class="profile-grid">
           <article class="surface-card settings-card">
-            <h2>Dati Anagrafici</h2>
+            <h2>Dati anagrafici</h2>
             <form id="profileDetailsForm" class="modal-form" novalidate>
               <div class="form-field">
                 <label for="profNome">Nome completo *</label>
@@ -804,21 +797,21 @@
                 <textarea id="profBio" rows="2" maxlength="255"></textarea>
               </div>
               <div class="profile-form-actions">
-                <button type="submit" id="saveProfileBtn" class="btn btn-primary btn-sm">Salva Dati Profilo</button>
+                <button type="submit" id="saveProfileBtn" class="btn btn-primary btn-sm">Salva profilo</button>
               </div>
             </form>
           </article>
 
           <div class="profile-side-col">
             <article class="surface-card settings-card">
-              <h2>Cambio Password Sicuro</h2>
+              <h2>Cambio password</h2>
               <form id="profilePasswordForm" class="modal-form" novalidate>
                 <div class="form-field">
                   <label for="profCurrentPwd">Password attuale *</label>
                   <input type="password" id="profCurrentPwd" required autocomplete="current-password">
                 </div>
                 <div class="form-field">
-                  <label for="profNewPwd">Nuova password * (min 10 car., policy forte)</label>
+                  <label for="profNewPwd">Nuova password * (almeno 10 caratteri)</label>
                   <input type="password" id="profNewPwd" required autocomplete="new-password">
                   <div class="pw-meter">
                     <div class="pw-meter-track"><div id="profPwdFill" class="pw-meter-fill"></div></div>
@@ -830,7 +823,7 @@
                   <input type="password" id="profConfirmPwd" required autocomplete="new-password">
                 </div>
                 <div class="profile-form-actions">
-                  <button type="submit" id="saveProfilePwdBtn" class="btn btn-primary btn-sm">Aggiorna Password</button>
+                  <button type="submit" id="saveProfilePwdBtn" class="btn btn-primary btn-sm">Aggiorna password</button>
                 </div>
               </form>
             </article>
@@ -838,14 +831,14 @@
             <article class="surface-card settings-card" id="profile2faCard">
               <div class="card-header">
                 <div>
-                  <h2>Autenticazione 2FA (TOTP)</h2>
-                  <p class="card-subtitle">Configurazione guidata compatibile Google Authenticator / FreeOTP</p>
+                  <h2>Verifica in due passaggi</h2>
+                  <p class="card-subtitle">Codici TOTP, compatibili con Google Authenticator e FreeOTP</p>
                 </div>
                 <span id="profile2faStatusBadge" class="status-pill status-pill--sospeso">Disattivata</span>
               </div>
 
               <div id="profile2faDisabledActions">
-                <button type="button" id="init2faBtn" class="btn btn-primary btn-sm">Attiva 2FA TOTP con Configurazione Guidata</button>
+                <button type="button" id="init2faBtn" class="btn btn-primary btn-sm">Attiva 2FA</button>
               </div>
 
               <div id="profile2faSetupBox" class="twofa-setup-box" hidden>
@@ -864,7 +857,7 @@
                   </div>
                   <div class="twofa-actions">
                     <button type="button" id="cancelSetup2faBtn" class="btn btn-outline btn-sm">Annulla</button>
-                    <button type="submit" id="confirmEnable2faBtn" class="btn btn-primary btn-sm">Conferma e Attiva 2FA</button>
+                    <button type="submit" id="confirmEnable2faBtn" class="btn btn-primary btn-sm">Conferma e attiva</button>
                   </div>
                 </form>
               </div>
@@ -874,7 +867,7 @@
                   <label for="disable2faPwd">Password attuale per disattivare 2FA</label>
                   <input type="password" id="disable2faPwd" required autocomplete="current-password">
                 </div>
-                <button type="submit" id="disable2faBtn" class="btn btn-danger-ghost btn-sm">Disattiva 2FA TOTP</button>
+                <button type="submit" id="disable2faBtn" class="btn btn-danger-ghost btn-sm">Disattiva 2FA</button>
               </form>
             </article>
           </div>
@@ -883,38 +876,39 @@
     </main>
 
     <footer class="app-footer">
-      <span>VaultMind AI · Enterprise Knowledge Vault &amp; Secure AI</span>
-      <span>Powered by Team CODIX</span>
+      <span>VaultMind AI</span>
+      <span>Team CODIX</span>
     </footer>
 
-    <!-- TAB VERTICALE FISSO SUL BORDO DESTRO PER APRIRE LA CHAT AI -->
-    <button type="button" id="aiEdgeTrigger" class="ai-edge-trigger" aria-label="Apri drawer Assistente AI (Ctrl+J)">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
-        <path d="M12 2l2.2 5.6L20 10l-5.8 2.4L12 18l-2.2-5.6L4 10l5.8-2.4L12 2z"/>
+    <!-- HANDLE LATERALE ASSISTENTE -->
+    <button type="button" id="aiEdgeTrigger" class="ai-edge-trigger" aria-label="Apri l'assistente (Ctrl+J)" data-tooltip="Assistente (Ctrl+J)">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="16" rx="2"/>
+        <line x1="15" y1="4" x2="15" y2="20"/>
       </svg>
-      <span>Assistente AI · Ctrl+J</span>
     </button>
 
     <!-- BACKDROP + SLIDE-OVER DRAWER DESTRO CHAT AI -->
     <div id="aiDrawerBackdrop" class="drawer-backdrop" hidden></div>
-    <aside id="aiDrawer" class="ai-drawer" aria-label="Drawer Assistente AI RAG" aria-hidden="true" hidden>
+    <aside id="aiDrawer" class="ai-drawer" aria-label="Assistente AI" aria-hidden="true" hidden>
       <div class="chat-panel-header">
         <div class="chat-title-group">
           <span class="ai-star-badge" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-              <path d="M12 2l2.2 5.6L20 10l-5.8 2.4L12 18l-2.2-5.6L4 10l5.8-2.4L12 2z"/>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2"/>
+              <line x1="15" y1="4" x2="15" y2="20"/>
             </svg>
           </span>
           <div>
             <h2>Assistente AI</h2>
             <span class="ai-active-pill" id="chatActivePill">
-              <i class="status-dot"></i> RAG · DLP + Injection Shield
+              Risponde dai documenti, con dati sensibili oscurati
             </span>
           </div>
         </div>
         <div class="chat-header-actions">
           <button type="button" id="newChatBtn" class="btn-chip" title="Azzera memoria conversazione">
-            Nuova Chat
+            Nuova chat
           </button>
           <button type="button" id="exportFullChatPdfBtn" class="btn-chip" title="Esporta conversazione in PDF">
             Esporta PDF
@@ -954,7 +948,7 @@
             id="chatInput"
             class="chat-input"
             maxlength="2000"
-            placeholder="Chiedi in IT/EN/ES/DE sui documenti..."
+            placeholder="Fai una domanda sui documenti…"
             autocomplete="off"
             required
           >
@@ -970,7 +964,7 @@
   <div id="crudModal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="crudModalTitle">
     <div class="modal-card">
       <div class="modal-header">
-        <h2 id="crudModalTitle">Nuovo Elemento</h2>
+        <h2 id="crudModalTitle">Nuovo elemento</h2>
         <button type="button" id="closeCrudModalBtn" class="btn-icon-sm" aria-label="Chiudi modale">&times;</button>
       </div>
       <form id="crudForm" class="modal-form" novalidate>
@@ -988,8 +982,8 @@
     <div class="modal-card modal-card--login">
       <div class="modal-header">
         <div>
-          <h2 id="loginModalTitle">Cambia Account VaultMind AI</h2>
-          <p class="modal-subtitle">Autenticazione protetta da CSRF, bcrypt, 2FA TOTP e Anti Brute-Force</p>
+          <h2 id="loginModalTitle">Cambia account</h2>
+          <p class="modal-subtitle">Accedi con un altro utente.</p>
         </div>
         <button type="button" id="closeLoginModalBtn" class="btn-icon-sm" aria-label="Chiudi login">&times;</button>
       </div>
@@ -997,23 +991,23 @@
       <form id="loginForm" class="modal-form" novalidate>
         <div class="form-field">
           <label for="loginEmail">Username o Email</label>
-          <input type="text" id="loginEmail" required placeholder="Inserisci username o email" autocomplete="username">
+          <input type="text" id="loginEmail" name="username" spellcheck="false" required placeholder="Inserisci username o email" autocomplete="username">
         </div>
         <div class="form-field">
           <label for="loginPassword">Password</label>
-          <input type="password" id="loginPassword" required placeholder="Inserisci la tua password" autocomplete="current-password">
+          <input type="password" id="loginPassword" name="password" required placeholder="Inserisci la tua password" autocomplete="current-password">
         </div>
         <p id="loginErrorMsg" class="form-error" hidden></p>
         <div class="modal-footer">
           <button type="button" id="cancelLoginModalBtn" class="btn btn-outline">Chiudi</button>
-          <button type="submit" id="submitLoginBtn" class="btn btn-primary">Accedi in Sicurezza</button>
+          <button type="submit" id="submitLoginBtn" class="btn btn-primary">Accedi</button>
         </div>
       </form>
 
       <form id="modal2faForm" class="modal-form" hidden novalidate>
         <div class="twofa-banner">
-          <strong>Verifica 2FA Richiesta</strong>
-          <span>Inserisci il codice OTP a 6 cifre dalla tua app Authenticator.</span>
+          <strong>Verifica in due passaggi</strong>
+          <span>Inserisci il codice OTP a 6 cifre dalla tua app di autenticazione.</span>
         </div>
         <div class="form-field">
           <label for="modal2faCode">Codice OTP (6 cifre)</label>
@@ -1049,7 +1043,7 @@
         </div>
       </div>
       <div class="modal-footer doc-viewer-footer">
-        <button type="button" id="docViewerVersionsBtn" class="btn btn-outline btn-sm">Cronologia Versioni</button>
+        <button type="button" id="docViewerVersionsBtn" class="btn btn-outline btn-sm">Cronologia versioni</button>
         <button type="button" id="docViewerExportPdfBtn" class="btn btn-outline btn-sm">Esporta PDF</button>
         <button type="button" id="docViewerDoneBtn" class="btn btn-primary btn-sm">Chiudi</button>
       </div>
@@ -1061,8 +1055,8 @@
     <div class="modal-card modal-card--wide">
       <div class="modal-header">
         <div>
-          <h2 id="docVersionsTitle">Cronologia Versioni Documento</h2>
-          <p id="docVersionsSubtitle" class="modal-subtitle">Storico revisioni salvate automaticamente prima di ogni modifica</p>
+          <h2 id="docVersionsTitle">Cronologia versioni</h2>
+          <p id="docVersionsSubtitle" class="modal-subtitle">Una versione viene salvata prima di ogni modifica</p>
         </div>
         <button type="button" id="closeDocVersionsBtn" class="btn-icon-sm" aria-label="Chiudi cronologia versioni">&times;</button>
       </div>
@@ -1081,8 +1075,8 @@
           <circle cx="11" cy="11" r="8"/>
           <line x1="21" y1="21" x2="16.65" y2="16.65"/>
         </svg>
-        <input type="search" id="cmdPaletteInput" class="command-input" placeholder="Digita per cercare sedi, team, progetti, partner, documenti o azioni..." autocomplete="off">
-        <kbd class="shortcut-kbd">ESC</kbd>
+        <input type="search" id="cmdPaletteInput" class="command-input" placeholder="Cerca sedi, team, progetti, partner, documenti o azioni…" autocomplete="off">
+        <kbd class="shortcut-kbd">Esc</kbd>
       </div>
       <div id="cmdPaletteResults" class="command-results"></div>
     </div>
