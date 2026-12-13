@@ -6,7 +6,7 @@ const http = require('node:http');
 const https = require('node:https');
 const path = require('node:path');
 
-const APP_TITLE = 'VaultMind AI — Enterprise Knowledge Vault & Secure AI';
+const APP_TITLE = 'VaultMind AI';
 const CONFIG_FILENAME = 'vaultmind-config.json';
 const PROBE_TIMEOUT_MS = 3500;
 const LOCAL_INDEX_FILE = path.resolve(__dirname, '..', 'index.html');
@@ -168,13 +168,13 @@ function buildAppMenu() {
     {
       label: 'VaultMind',
       submenu: [
-        { label: 'Dashboard', click: () => sendMenuCommand('view:dashboard') },
-        { label: 'Il mio Profilo & 2FA', click: () => sendMenuCommand('view:profile') },
-        { label: 'Control Room Attività', click: () => sendMenuCommand('view:activity') },
+        { label: 'Panoramica', click: () => sendMenuCommand('view:dashboard') },
+        { label: 'Il mio profilo', click: () => sendMenuCommand('view:profile') },
+        { label: 'Attività utenti', click: () => sendMenuCommand('view:activity') },
         { label: 'Impostazioni', click: () => sendMenuCommand('view:settings') },
         { type: 'separator' },
         {
-          label: 'Passa a Modalità Locale Offline',
+          label: 'Passa alla modalità locale offline',
           click: async () => {
             writeConfig('');
             if (mainWindow && !mainWindow.isDestroyed()) {
@@ -201,7 +201,7 @@ function buildAppMenu() {
     {
       label: 'Visualizza',
       submenu: [
-        { label: 'Apri/Chiudi Assistente AI', accelerator: 'CmdOrCtrl+J', click: () => sendMenuCommand('ai:toggle') },
+        { label: 'Apri o chiudi l\'assistente', accelerator: 'CmdOrCtrl+J', click: () => sendMenuCommand('ai:toggle') },
         { type: 'separator' },
         { role: 'reload', label: 'Ricarica' },
         { role: 'togglefullscreen', label: 'Schermo intero' },
@@ -246,7 +246,8 @@ function createMainWindow() {
     minHeight: 700,
     title: APP_TITLE,
     icon: path.join(__dirname, 'icon.png'),
-    backgroundColor: '#0b1120',
+    backgroundColor: '#0d1015',
+    autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
